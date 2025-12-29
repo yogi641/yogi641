@@ -1,10 +1,11 @@
 import { useState, useRef, useEffect } from "react";
-import { X, Send } from "lucide-react";
+import { X, Send, Plus } from "lucide-react";
 import { CareerPath } from "../context/AppContext";
 
 interface AIAssistantProps {
   careerPath: CareerPath;
   onClose: () => void;
+  onRoadmapUpdate?: (newNodes: any[]) => void;
 }
 
 interface Message {
@@ -13,7 +14,7 @@ interface Message {
   content: string;
 }
 
-export function AIAssistant({ careerPath, onClose }: AIAssistantProps) {
+export function AIAssistant({ careerPath, onClose, onRoadmapUpdate }: AIAssistantProps) {
   const [messages, setMessages] = useState<Message[]>([
     {
       id: "1",
@@ -82,6 +83,66 @@ export function AIAssistant({ careerPath, onClose }: AIAssistantProps) {
     }
   };
 
+  const expandRoadmap = async () => {
+    if (careerPath.roadmap.length < 2) return;
+
+    // Pick a random gap between existing nodes
+    const randomIndex = Math.floor(Math.random() * (careerPath.roadmap.length - 1));
+    const fromNode = careerPath.roadmap[randomIndex];
+    const toNode = careerPath.roadmap[randomIndex + 1];
+
+    try {
+      const response = await fetch('http://localhost:5000/api/expand-roadmap', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          careerPath: careerPath,
+          insertBetween: {
+            from: fromNode.title,
+            to: toNode.title
+          }
+        })
+      });
+
+      if (!response.ok) {
+        throw new Error('Failed to expand roadmap');
+      }
+
+      const data = await response.json();
+      
+      if (data.newNodes && data.newNodes.length > 0) {
+        const assistantMessage: Message = {
+          id: (Date.now() + 2).toString(),
+          role: 'assistant',
+          content: `I've suggested ${data.newNodes.length} new step(s) to add between "${fromNode.title}" and "${toNode.title}":\n\n${data.newNodes.map((node: any) => `• **${node.title}**: ${node.description}`).join('\n\n')}\n\nWould you like me to add these to your roadmap?`
+        };
+        setMessages((prev) => [...prev, assistantMessage]);
+        
+        // Store the suggested nodes for potential addition
+        if (onRoadmapUpdate) {
+          onRoadmapUpdate(data.newNodes);
+        }
+      } else if (data.suggestion) {
+        const assistantMessage: Message = {
+          id: (Date.now() + 2).toString(),
+          role: 'assistant',
+          content: `Here's my suggestion for expanding your roadmap between "${fromNode.title}" and "${toNode.title}":\n\n${data.suggestion}`
+        };
+        setMessages((prev) => [...prev, assistantMessage]);
+      }
+    } catch (error) {
+      console.error('Error expanding roadmap:', error);
+      const errorMessage: Message = {
+        id: (Date.now() + 2).toString(),
+        role: 'assistant',
+        content: 'Sorry, I had trouble generating roadmap suggestions. Please try again.'
+      };
+      setMessages((prev) => [...prev, errorMessage]);
+    }
+  };
+
   const handleKeyPress = (e: React.KeyboardEvent) => {
     if (e.key === "Enter" && !e.shiftKey) {
       e.preventDefault();
@@ -147,6 +208,15 @@ export function AIAssistant({ careerPath, onClose }: AIAssistantProps) {
 
       {/* Input */}
       <div className="p-4 border-t border-gray-200">
+        {/* Expand Roadmap Button */}
+        <button
+          onClick={expandRoadmap}
+          className="w-full mb-3 px-4 py-2 bg-[#E8F5F3] text-[#1F4A45] rounded-lg hover:bg-[#D0EAE5] transition-colors flex items-center justify-center gap-2 text-sm font-medium"
+        >
+          <Plus className="w-4 h-4" />
+          <span>Suggest Roadmap Expansion</span>
+        </button>
+        
         <div className="flex gap-2">
           <input
             type="text"

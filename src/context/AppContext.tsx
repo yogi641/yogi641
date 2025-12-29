@@ -36,6 +36,8 @@ export interface RoadmapNode {
   title: string;
   description: string;
   type: "degree" | "domain" | "role";
+  isAIGenerated?: boolean;
+  insertAfter?: string;
 }
 
 interface AppContextType {

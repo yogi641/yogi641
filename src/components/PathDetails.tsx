@@ -5,6 +5,7 @@ import {
   BookOpen,
   TrendingUpIcon,
   MessageCircle,
+  Sparkles,
 } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import { useAppContext } from "../context/AppContext";
@@ -16,6 +17,9 @@ export function PathDetails() {
 
   const [selectedNode, setSelectedNode] = useState<string>("role");
   const [showAssistant, setShowAssistant] = useState(false);
+  const [aiDescription, setAiDescription] = useState<string>("");
+  const [isLoadingDescription, setIsLoadingDescription] = useState(false);
+  const [retryCount, setRetryCount] = useState(0);
 
   // Redirect if no path selected
   if (!selectedPath) {
@@ -23,8 +27,41 @@ export function PathDetails() {
     return null;
   }
 
-  const handleNodeClick = (nodeId: string) => {
+  const handleNodeClick = async (nodeId: string) => {
     setSelectedNode(nodeId);
+    setIsLoadingDescription(true);
+    setRetryCount(0);
+    
+    const node = selectedPath.roadmap.find(n => n.id === nodeId);
+    if (!node) return;
+    
+    // Use LM Studio for unlimited AI responses
+    try {
+      const response = await fetch('http://localhost:5000/api/chat', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          message: `Describe this career step: "${node.title}" for becoming a ${selectedPath.title}.`,
+          careerPath: selectedPath
+        })
+      });
+
+      if (!response.ok) {
+        throw new Error('Failed to get AI description');
+      }
+
+      const data = await response.json() as { response: string };
+      setAiDescription(data.response);
+    } catch (error) {
+      console.error('AI request failed:', error);
+      // Fallback description
+      setAiDescription(`This is the "${node.title}" step in your journey to becoming a ${selectedPath.title}. ${node.description}`);
+    }
+    
+    setIsLoadingDescription(false);
+    setRetryCount(0);
   };
 
   const handleBack = () => {
@@ -143,18 +180,40 @@ export function PathDetails() {
                   <div className="bg-[#F8FAFB] rounded-xl p-5 border border-gray-200">
                     <div className="flex items-start gap-3">
                       <BookOpen className="w-4 h-4 text-[#1F4A45] mt-0.5 flex-shrink-0" />
-                      <div>
+                      <div className="flex-1">
                         <h4 className="text-[13px] text-gray-900 font-semibold mb-2">
                           {selectedNodeData.title}
                         </h4>
-                        <p className="text-[13px] text-gray-600 leading-relaxed">
-                          {selectedNodeData.description}
-                        </p>
-                        <div className="mt-3">
-                          <div className="text-[10px] uppercase tracking-wide text-gray-500">
-                            {selectedNodeData.label}
+                        
+                        {/* AI-Generated Description */}
+                        {isLoadingDescription ? (
+                          <div className="flex items-center gap-2 text-sm text-gray-600">
+                            <div className="w-4 h-4 border-2 border-gray-300 border-t-transparent rounded-full animate-spin"></div>
+                            <span>{retryCount > 1 ? `Retrying (${retryCount}/3)... Generating AI description` : 'Generating AI description...'}</span>
                           </div>
-                        </div>
+                        ) : aiDescription ? (
+                          <div className="text-sm text-gray-700 leading-relaxed space-y-2">
+                            {/* Original Description */}
+                            <div className="pb-2 border-b border-gray-200">
+                              <p className="text-gray-600 leading-relaxed">
+                                {selectedNodeData.description}
+                              </p>
+                            </div>
+                            
+                            {/* AI Generated Content */}
+                            <div className="flex items-center gap-2 mb-2">
+                              <div className="flex items-center gap-1 px-2 py-1 bg-green-100 rounded-full">
+                                <Sparkles className="w-3 h-3 text-green-700" />
+                                <span className="text-xs font-medium text-green-700">AI</span>
+                              </div>
+                            </div>
+                            <div className="whitespace-pre-wrap text-gray-800">{aiDescription}</div>
+                          </div>
+                        ) : (
+                          <p className="text-sm text-gray-600 leading-relaxed">
+                            {selectedNodeData.description}
+                          </p>
+                        )}
                       </div>
                     </div>
                   </div>
