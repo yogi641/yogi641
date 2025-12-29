@@ -1,9 +1,8 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import {
   ArrowLeft,
   TrendingUp,
   BookOpen,
-  TrendingUpIcon,
   MessageCircle,
   Sparkles,
 } from "lucide-react";
@@ -19,7 +18,8 @@ export function PathDetails() {
   const [showAssistant, setShowAssistant] = useState(false);
   const [aiDescription, setAiDescription] = useState<string>("");
   const [isLoadingDescription, setIsLoadingDescription] = useState(false);
-  const [retryCount, setRetryCount] = useState(0);
+  const [quickFacts, setQuickFacts] = useState<string>("");
+  const [isLoadingFacts, setIsLoadingFacts] = useState(false);
 
   // Redirect if no path selected
   if (!selectedPath) {
@@ -27,10 +27,43 @@ export function PathDetails() {
     return null;
   }
 
+  // Fetch AI-generated quick facts when path is selected
+  useEffect(() => {
+    const fetchQuickFacts = async () => {
+      setIsLoadingFacts(true);
+      try {
+        const response = await fetch('http://localhost:5000/api/chat', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify({
+            message: `Provide 3-4 quick facts about ${selectedPath.title} career path, including prerequisites, growth potential, and key skills needed.`,
+            careerPath: selectedPath
+          })
+        });
+
+        if (!response.ok) {
+          throw new Error('Failed to get quick facts');
+        }
+
+        const data = await response.json() as { response: string };
+        setQuickFacts(data.response);
+      } catch (error) {
+        console.error('Quick facts fetch failed:', error);
+        // Fallback to static facts
+        setQuickFacts(`Prerequisites: ${selectedPath.prerequisites}\n\nGrowth Potential: ${selectedPath.growthPotential}\n\nKey Skills: ${selectedPath.skills.slice(0, 3).join(', ')}`);
+      } finally {
+        setIsLoadingFacts(false);
+      }
+    };
+
+    fetchQuickFacts();
+  }, [selectedPath]);
+
   const handleNodeClick = async (nodeId: string) => {
     setSelectedNode(nodeId);
     setIsLoadingDescription(true);
-    setRetryCount(0);
     
     const node = selectedPath.roadmap.find(n => n.id === nodeId);
     if (!node) return;
@@ -61,7 +94,6 @@ export function PathDetails() {
     }
     
     setIsLoadingDescription(false);
-    setRetryCount(0);
   };
 
   const handleBack = () => {
@@ -189,7 +221,7 @@ export function PathDetails() {
                         {isLoadingDescription ? (
                           <div className="flex items-center gap-2 text-sm text-gray-600">
                             <div className="w-4 h-4 border-2 border-gray-300 border-t-transparent rounded-full animate-spin"></div>
-                            <span>{retryCount > 1 ? `Retrying (${retryCount}/3)... Generating AI description` : 'Generating AI description...'}</span>
+                            <span>Generating AI description...</span>
                           </div>
                         ) : aiDescription ? (
                           <div className="text-sm text-gray-700 leading-relaxed space-y-2">
@@ -241,38 +273,38 @@ export function PathDetails() {
               </h3>
 
               <div className="space-y-6">
-                {/* Prerequisites */}
-                <div className="flex items-start gap-3">
-                  <div className="w-10 h-10 bg-[#E8F5F3] rounded-lg flex items-center justify-center flex-shrink-0">
-                    <BookOpen className="w-4 h-4 text-[#4A9B8E]" />
+                {/* AI-Generated Quick Facts */}
+                <div className="space-y-4">
+                  <div className="flex items-center gap-2 mb-3">
+                    <div className="flex items-center gap-1 px-2 py-1 bg-green-100 rounded-full">
+                      <Sparkles className="w-3 h-3 text-green-700" />
+                      <span className="text-xs font-medium text-green-700">AI</span>
+                    </div>
                   </div>
-                  <div>
-                    <h4 className="text-[13px] text-gray-900 font-medium mb-1">
-                      Prerequisites
-                    </h4>
-                    <p className="text-[13px] text-gray-600">
-                      {selectedPath.prerequisites}
-                    </p>
-                  </div>
+                  {isLoadingFacts ? (
+                    <div className="flex items-center gap-2 text-sm text-gray-600">
+                      <div className="w-4 h-4 border-2 border-gray-300 border-t-transparent rounded-full animate-spin"></div>
+                      <span>Generating quick facts...</span>
+                    </div>
+                  ) : (
+                    <div className="space-y-3">
+                      {quickFacts.split('\n').filter((fact, index) => {
+                        // Filter out empty lines and context lines
+                        return fact.trim() && !fact.includes('. Start:') && !fact.includes('. Goal:') && index > 0;
+                      }).map((fact, index) => (
+                        <div key={index} className="flex items-start gap-3">
+                          <div className="w-2 h-2 bg-green-500 rounded-full mt-1.5 flex-shrink-0"></div>
+                          <p className="text-[13px] text-gray-700 leading-relaxed">
+                            {fact.replace(/^[\s••·-]+/, '').trim()}
+                          </p>
+                        </div>
+                      ))}
+                    </div>
+                  )}
                 </div>
 
-                {/* Growth Potential */}
-                <div className="flex items-start gap-3">
-                  <div className="w-10 h-10 bg-[#E8F5F3] rounded-lg flex items-center justify-center flex-shrink-0">
-                    <TrendingUpIcon className="w-4 h-4 text-[#4A9B8E]" />
-                  </div>
-                  <div>
-                    <h4 className="text-[13px] text-gray-900 font-medium mb-1">
-                      Growth Potential
-                    </h4>
-                    <p className="text-[13px] text-gray-600">
-                      {selectedPath.growthPotential}
-                    </p>
-                  </div>
-                </div>
-
-                {/* Skills */}
-                <div>
+                {/* Skills Section - Always Visible */}
+                <div className="border-t border-gray-200 pt-6">
                   <h4 className="text-[13px] text-gray-900 font-medium mb-3">
                     Skills You'll Need
                   </h4>
