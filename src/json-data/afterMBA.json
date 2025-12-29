@@ -1,0 +1,183 @@
+{
+  "title": "After MBA",
+  "options": [
+    {
+      "title": "Job-Oriented Paths",
+      "options": [
+        {
+          "title": "Corporate / Private Sector",
+          "options": [
+            {
+              "title": "Management Roles",
+              "options": [
+                { "title": "Business Analyst" },
+                { "title": "Management Trainee" },
+                { "title": "Operations Manager" },
+                { "title": "Project Coordinator" }
+              ]
+            },
+            {
+              "title": "Specialization-Based Roles",
+              "options": [
+                {
+                  "title": "Finance",
+                  "options": [
+                    { "title": "Financial Analyst" },
+                    { "title": "Investment Banker" },
+                    { "title": "Credit Manager" },
+                    { "title": "Risk Analyst" }
+                  ]
+                },
+                {
+                  "title": "HR",
+                  "options": [
+                    { "title": "HR Executive" },
+                    { "title": "HR Manager" },
+                    { "title": "Talent Acquisition" }
+                  ]
+                },
+                {
+                  "title": "Marketing",
+                  "options": [
+                    { "title": "Marketing Executive" },
+                    { "title": "Brand Manager" },
+                    { "title": "Digital Marketing Manager" },
+                    { "title": "Sales Manager" }
+                  ]
+                },
+                {
+                  "title": "Operations / Supply Chain",
+                  "options": [
+                    { "title": "Operations Manager" },
+                    { "title": "Supply Chain Analyst" },
+                    { "title": "Logistics Manager" }
+                  ]
+                }
+              ]
+            },
+            {
+              "title": "Consulting",
+              "options": [
+                { "title": "Management Consultant" },
+                { "title": "Strategy Analyst" }
+              ]
+            }
+          ]
+        },
+        {
+          "title": "Startups",
+          "options": [
+            { "title": "Product Manager" },
+            { "title": "Growth Manager" },
+            { "title": "Operations Lead" }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Government & Public Sector",
+      "options": [
+        {
+          "title": "Banking",
+          "options": [
+            { "title": "SBI PO" },
+            { "title": "IBPS PO" },
+            { "title": "RBI Grade B" }
+          ]
+        },
+        {
+          "title": "PSU Management Roles",
+          "options": [
+            { "title": "HR Officer" },
+            { "title": "Finance Officer" },
+            { "title": "Management Trainee" }
+          ]
+        },
+        {
+          "title": "Civil Services",
+          "options": [
+            { "title": "UPSC" },
+            { "title": "State PSC" }
+          ]
+        },
+        {
+          "title": "Teaching",
+          "options": [
+            { "title": "Lecturer", "outcome": "After NET" },
+            { "title": "Corporate Trainer" }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Higher Education & Specialization",
+      "options": [
+        { "title": "PhD in Management" },
+        { "title": "Executive MBA" },
+        {
+          "title": "PG Diplomas",
+          "options": [
+            { "title": "Business Analytics" },
+            { "title": "Digital Marketing" },
+            { "title": "Supply Chain Management" }
+          ]
+        },
+        {
+          "title": "Global Certifications",
+          "options": [
+            { "title": "CFA (Finance)" },
+            { "title": "FRM (Risk)" },
+            { "title": "PMP (Project)" },
+            { "title": "Six Sigma" }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Business / Entrepreneurship",
+      "options": [
+        { "title": "Startup Founder" },
+        { "title": "Family Business Management" },
+        { "title": "Consultancy Firm" },
+        { "title": "Trading / Investment" },
+        { "title": "Franchise Business" }
+      ]
+    },
+    {
+      "title": "Skill-Based / Career Switch",
+      "options": [
+        {
+          "title": "Data & Analytics",
+          "options": [
+            { "title": "Power BI / Tableau" },
+            { "title": "SQL" },
+            { "title": "Business Analytics" }
+          ]
+        },
+        {
+          "title": "Tech + Management",
+          "options": [
+            { "title": "Product Management" },
+            { "title": "Tech Consulting" }
+          ]
+        },
+        {
+          "title": "Marketing Tech",
+          "options": [
+            { "title": "Performance Marketing" },
+            { "title": "CRM Tools" }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Alternative & Flexible Paths",
+      "options": [
+        { "title": "Job + Certification" },
+        { "title": "Job + Competitive Exam Prep" },
+        { "title": "Remote / Overseas Roles" },
+        { "title": "Freelancing / Advisory" }
+      ]
+    }
+  ]
+}

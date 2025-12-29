@@ -1,0 +1,193 @@
+{
+  "title": "After Degree (Non-BTech)",
+  "options": [
+    {
+      "title": "Higher Education",
+      "options": [
+        {
+          "title": "Post-Graduation",
+          "options": [
+            {
+              "title": "MSc",
+              "options": [
+                { "title": "Mathematics" },
+                { "title": "Physics / Chemistry" },
+                { "title": "Computer Science" },
+                { "title": "Statistics" }
+              ]
+            },
+            {
+              "title": "MCom",
+              "options": [
+                { "title": "Accounting" },
+                { "title": "Finance" }
+              ]
+            },
+            {
+              "title": "MA",
+              "options": [
+                { "title": "Economics" },
+                { "title": "Political Science" },
+                { "title": "English" }
+              ]
+            },
+            {
+              "title": "MBA",
+              "options": [
+                { "title": "Finance" },
+                { "title": "HR" },
+                { "title": "Marketing" },
+                { "title": "Operations" }
+              ]
+            }
+          ]
+        },
+        {
+          "title": "Professional Degrees",
+          "options": [
+            { "title": "LLB (3-Year)" },
+            { "title": "B.Ed" },
+            { "title": "Library Science (BLib / MLib)" }
+          ]
+        },
+        {
+          "title": "Research & Teaching",
+          "options": [
+            { "title": "MPhil" },
+            { "title": "PhD" },
+            { "title": "NET / SET" }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Job-Oriented Paths",
+      "options": [
+        {
+          "title": "Government Jobs",
+          "options": [
+            { "title": "UPSC (Civils)" },
+            {
+              "title": "APPSC Groups",
+              "options": [
+                { "title": "Group-1" },
+                { "title": "Group-2" },
+                { "title": "Group-3" },
+                { "title": "Group-4" }
+              ]
+            },
+            { "title": "SSC CGL" },
+            {
+              "title": "Banking",
+              "options": [
+                { "title": "SBI PO / Clerk" },
+                { "title": "IBPS PO / Clerk" }
+              ]
+            },
+            { "title": "Insurance (AAO / ADO)" },
+            { "title": "Police (SI)" },
+            { "title": "Teaching (TET / DSC)" }
+          ]
+        },
+        {
+          "title": "Private Jobs",
+          "options": [
+            { "title": "Software (for BSc CS)" },
+            { "title": "Data Analyst (Entry level)" },
+            { "title": "Accountant" },
+            { "title": "HR Executive" },
+            { "title": "Business Analyst" },
+            { "title": "Content / Admin Roles" }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Competitive Exams",
+      "options": [
+        {
+          "title": "Government",
+          "options": [
+            { "title": "UPSC" },
+            { "title": "APPSC" },
+            { "title": "SSC CGL / CHSL" },
+            { "title": "Banking Exams" }
+          ]
+        },
+        {
+          "title": "Teaching",
+          "options": [
+            { "title": "NET" },
+            { "title": "SET" },
+            { "title": "DSC" }
+          ]
+        },
+        {
+          "title": "Defence",
+          "options": [
+            { "title": "CDS" },
+            { "title": "AFCAT" }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Skill-Based / Short-Term Courses",
+      "options": [
+        {
+          "title": "IT & Data",
+          "options": [
+            { "title": "Python / SQL" },
+            { "title": "Data Analytics" },
+            { "title": "Power BI / Excel" },
+            { "title": "Web Development" }
+          ]
+        },
+        {
+          "title": "Commerce & Finance",
+          "options": [
+            { "title": "Tally + GST" },
+            { "title": "SAP (FICO / MM)" },
+            { "title": "Stock Market Courses" }
+          ]
+        },
+        {
+          "title": "Creative & Media",
+          "options": [
+            { "title": "Digital Marketing" },
+            { "title": "Graphic Design" },
+            { "title": "Video Editing" }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Professional Courses",
+      "options": [
+        { "title": "CA" },
+        { "title": "CS" },
+        { "title": "CMA" },
+        { "title": "Actuarial Science" }
+      ]
+    },
+    {
+      "title": "Business / Self-Employment",
+      "options": [
+        { "title": "Startup" },
+        { "title": "Consultancy" },
+        { "title": "Coaching / Tuition" },
+        { "title": "Freelancing" },
+        { "title": "Content Creation" }
+      ]
+    },
+    {
+      "title": "Alternative & Flexible Paths",
+      "options": [
+        { "title": "Job + Competitive Prep" },
+        { "title": "Degree + Distance PG" },
+        { "title": "Skill Course + Job" },
+        { "title": "Family Business" }
+      ]
+    }
+  ]
+}

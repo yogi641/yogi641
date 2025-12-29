@@ -1,0 +1,152 @@
+{
+  "title": "After Diploma",
+  "options": [
+    {
+      "title": "Higher Education",
+      "options": [
+        {
+          "title": "BTech / BE (Lateral Entry)",
+          "options": [
+            { "title": "CSE / IT" },
+            { "title": "ECE" },
+            { "title": "EEE" },
+            { "title": "Mechanical" },
+            {
+              "title": "Civil",
+              "outcome": "Via ECET"
+            }
+          ]
+        },
+        {
+          "title": "Degree (Some Streams)",
+          "options": [
+            { "title": "BSc (Computers / Maths)" },
+            { "title": "BCA" },
+            { "title": "BBA / BBM" }
+          ]
+        },
+        {
+          "title": "Advanced Diploma / Certification",
+          "options": [
+            { "title": "Embedded Systems" },
+            { "title": "Industrial Automation" },
+            { "title": "CAD / CAM" },
+            { "title": "Networking" }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Job-Oriented Paths",
+      "options": [
+        {
+          "title": "Government Jobs",
+          "options": [
+            {
+              "title": "Junior Engineer (JE)",
+              "options": [
+                { "title": "APPSC JE" },
+                { "title": "SSC JE" },
+                { "title": "RRB JE" }
+              ]
+            },
+            { "title": "APSPDCL / APEPDCL" },
+            { "title": "Panchayat / Municipality Jobs" },
+            { "title": "AP Police (Technical)" },
+            { "title": "Defence (Technical Trades)" }
+          ]
+        },
+        {
+          "title": "Private Jobs",
+          "options": [
+            { "title": "Site Engineer" },
+            { "title": "Technician" },
+            { "title": "Maintenance Engineer" },
+            { "title": "Production Supervisor" },
+            { "title": "Quality Control (QC)" },
+            { "title": "IT Support / Hardware Engineer" }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Competitive Exams",
+      "options": [
+        {
+          "title": "Engineering",
+          "options": [
+            { "title": "ECET" },
+            { "title": "SSC JE" },
+            { "title": "RRB JE" }
+          ]
+        },
+        {
+          "title": "Government",
+          "options": [
+            { "title": "APPSC" },
+            { "title": "SSC" },
+            { "title": "PSU Exams", "outcome": "Later" }
+          ]
+        },
+        {
+          "title": "Defence",
+          "options": [
+            { "title": "Army Technical Entry" },
+            { "title": "Navy Artificer" },
+            { "title": "Airforce Technical" }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Skill-Based / Short-Term Courses",
+      "options": [
+        {
+          "title": "Core Technical",
+          "options": [
+            { "title": "AutoCAD" },
+            { "title": "PLC / SCADA" },
+            { "title": "CNC Programming" },
+            { "title": "HVAC" },
+            { "title": "Electrical Design" }
+          ]
+        },
+        {
+          "title": "IT & Software",
+          "options": [
+            { "title": "Python" },
+            { "title": "Java" },
+            { "title": "Web Development" },
+            { "title": "Testing" }
+          ]
+        },
+        {
+          "title": "Safety & Compliance",
+          "options": [
+            { "title": "Industrial Safety" },
+            { "title": "Quality Control Certifications" }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Business / Self-Employment",
+      "options": [
+        { "title": "Electrical / Plumbing Contracts" },
+        { "title": "Fabrication Unit" },
+        { "title": "Repair & Service Center" },
+        { "title": "Construction Contracting" },
+        { "title": "Freelance Technical Work" }
+      ]
+    },
+    {
+      "title": "Alternative & Flexible Paths",
+      "options": [
+        { "title": "Job + ECET Prep" },
+        { "title": "Diploma + Skill Course" },
+        { "title": "Family Business" },
+        { "title": "Overseas Technician Jobs" }
+      ]
+    }
+  ]
+}

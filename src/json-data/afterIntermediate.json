@@ -1,0 +1,202 @@
+{
+  "title": "After Intermediate",
+  "options": [
+    {
+      "title": "Higher Education",
+      "options": [
+        {
+          "title": "Engineering & Technology",
+          "options": [
+            {
+              "title": "BTech / BE",
+              "options": [
+                { "title": "CSE / AI / DS / IT" },
+                { "title": "ECE" },
+                { "title": "EEE" },
+                { "title": "Mechanical" },
+                {
+                  "title": "Civil",
+                  "outcome": "Via EAMCET / JEE"
+                }
+              ]
+            },
+            {
+              "title": "Diploma → BTech",
+              "outcome": "Lateral Entry"
+            }
+          ]
+        },
+        {
+          "title": "Medical & Life Sciences",
+          "options": [
+            { "title": "MBBS / BDS", "outcome": "Via NEET" },
+            { "title": "BSc Nursing" },
+            { "title": "BPharmacy / DPharmacy" },
+            { "title": "BAMS / BHMS" },
+            { "title": "Paramedical Courses" }
+          ]
+        },
+        {
+          "title": "Degree (Non-Engineering)",
+          "options": [
+            {
+              "title": "BSc",
+              "options": [
+                { "title": "Computers" },
+                { "title": "Mathematics" },
+                { "title": "Physics / Chemistry" },
+                { "title": "Biotechnology" }
+              ]
+            },
+            {
+              "title": "BCom",
+              "options": [
+                { "title": "General" },
+                { "title": "Computers" },
+                { "title": "Accounting & Finance" }
+              ]
+            },
+            {
+              "title": "BA",
+              "options": [
+                { "title": "Economics" },
+                { "title": "Political Science" },
+                { "title": "History" }
+              ]
+            },
+            { "title": "BBA / BBM" }
+          ]
+        },
+        {
+          "title": "Law",
+          "options": [
+            { "title": "5-Year LLB" }
+          ]
+        },
+        {
+          "title": "Education",
+          "options": [
+            { "title": "D.El.Ed" },
+            { "title": "B.Ed", "outcome": "After Degree" }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Job-Oriented Paths",
+      "options": [
+        {
+          "title": "Government Jobs",
+          "options": [
+            { "title": "SSC CHSL" },
+            { "title": "SSC GD" },
+            { "title": "Railway NTPC (Clerk level)" },
+            { "title": "Police Constable" },
+            { "title": "Forest Guard" },
+            { "title": "Army (Clerk / Tradesman)" }
+          ]
+        },
+        {
+          "title": "Private Jobs",
+          "options": [
+            { "title": "BPO / Call Center" },
+            { "title": "Data Entry" },
+            { "title": "Office Assistant" },
+            { "title": "Sales Executive" },
+            { "title": "Lab Assistant" },
+            { "title": "Hospital / Pharmacy Assistant" }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Competitive Exams",
+      "options": [
+        {
+          "title": "Engineering / Medical",
+          "options": [
+            { "title": "EAMCET" },
+            { "title": "JEE" },
+            { "title": "NEET" }
+          ]
+        },
+        {
+          "title": "Government",
+          "options": [
+            { "title": "SSC Exams" },
+            { "title": "AP Police" },
+            { "title": "Banking (Clerk later)" },
+            { "title": "Group Exams", "outcome": "After Degree" }
+          ]
+        },
+        {
+          "title": "Defence",
+          "options": [
+            { "title": "NDA" },
+            { "title": "Navy SSR / AA" },
+            { "title": "Airforce X & Y" }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Skill-Based / Short-Term Courses",
+      "options": [
+        {
+          "title": "Tech",
+          "options": [
+            { "title": "Python / Java" },
+            { "title": "Web Development" },
+            { "title": "Data Analytics (Basic)" },
+            { "title": "Hardware & Networking" }
+          ]
+        },
+        {
+          "title": "Commerce",
+          "options": [
+            { "title": "Tally + GST" },
+            { "title": "Banking Courses" },
+            { "title": "Stock Market Basics" }
+          ]
+        },
+        {
+          "title": "Creative",
+          "options": [
+            { "title": "Animation" },
+            { "title": "VFX" },
+            { "title": "Graphic Design" },
+            { "title": "Video Editing" }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Professional Courses",
+      "options": [
+        { "title": "CA" },
+        { "title": "CS" },
+        { "title": "CMA" },
+        { "title": "Cost & Accounting Courses" }
+      ]
+    },
+    {
+      "title": "Business / Self-Employment",
+      "options": [
+        { "title": "Small Business" },
+        { "title": "Online Selling" },
+        { "title": "Freelancing" },
+        { "title": "Tuition / Coaching" },
+        { "title": "Agriculture-Based Business" }
+      ]
+    },
+    {
+      "title": "Alternative & Flexible Paths",
+      "options": [
+        { "title": "Open Degree" },
+        { "title": "Degree + Job" },
+        { "title": "Skill Course + Competitive Prep" },
+        { "title": "Early Job + Distance Education" }
+      ]
+    }
+  ]
+}
