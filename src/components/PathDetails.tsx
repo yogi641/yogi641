@@ -1,19 +1,25 @@
-import { useState } from 'react';
-import { ArrowLeft, TrendingUp, BookOpen, TrendingUpIcon, MessageCircle } from 'lucide-react';
-import { useNavigate } from 'react-router-dom';
-import { useAppContext } from '../context/AppContext';
-import { AIAssistant } from './AIAssistant';
+import { useState } from "react";
+import {
+  ArrowLeft,
+  TrendingUp,
+  BookOpen,
+  TrendingUpIcon,
+  MessageCircle,
+} from "lucide-react";
+import { useNavigate } from "react-router-dom";
+import { useAppContext } from "../context/AppContext";
+import { AIAssistant } from "./AIAssistant";
 
 export function PathDetails() {
   const navigate = useNavigate();
   const { selectedPath } = useAppContext();
-  
-  const [selectedNode, setSelectedNode] = useState<string>('degree');
+
+  const [selectedNode, setSelectedNode] = useState<string>("role");
   const [showAssistant, setShowAssistant] = useState(false);
 
   // Redirect if no path selected
   if (!selectedPath) {
-    navigate('/recommend');
+    navigate("/recommend");
     return null;
   }
 
@@ -22,14 +28,16 @@ export function PathDetails() {
   };
 
   const handleBack = () => {
-    navigate('/recommend');
+    navigate("/recommend");
   };
 
   const handleConfirmGoal = () => {
-    navigate('/final');
+    navigate("/final");
   };
 
-  const selectedNodeData = selectedPath.roadmap.find(n => n.id === selectedNode);
+  const selectedNodeData = selectedPath.roadmap.find(
+    (n) => n.id === selectedNode
+  );
 
   return (
     <div className="min-h-screen bg-[#F8F9FA]">
@@ -42,7 +50,12 @@ export function PathDetails() {
           </div>
           <button className="text-xs text-gray-600 hover:text-gray-900 flex items-center gap-1">
             <svg className="w-3 h-3" viewBox="0 0 12 12" fill="none">
-              <path d="M6 1.5L6 10.5M10.5 6L1.5 6" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round"/>
+              <path
+                d="M6 1.5L6 10.5M10.5 6L1.5 6"
+                stroke="currentColor"
+                strokeWidth="1.5"
+                strokeLinecap="round"
+              />
             </svg>
             <span>MyTree</span>
           </button>
@@ -90,25 +103,32 @@ export function PathDetails() {
               {/* Roadmap Tree */}
               <div className="flex flex-col items-center space-y-4 mb-8">
                 {selectedPath.roadmap.map((node, index) => (
-                  <div key={node.id} className="flex flex-col items-center w-full max-w-[280px]">
+                  <div
+                    key={node.id}
+                    className="flex flex-col items-center w-full max-w-[280px]"
+                  >
                     <button
                       onClick={() => handleNodeClick(node.id)}
                       className={`w-full px-5 py-4 rounded-xl transition-all duration-200 ${
                         selectedNode === node.id
-                          ? 'bg-[#1F4A45] text-white'
-                          : 'bg-white border border-gray-200 text-gray-900 hover:border-gray-300'
+                          ? "bg-[#1F4A45] text-white"
+                          : "bg-white border border-gray-200 text-gray-900 hover:border-gray-300"
                       }`}
                     >
-                      <div className={`text-[10px] uppercase tracking-wide mb-1 ${
-                        selectedNode === node.id ? 'text-[#4A9B8E]' : 'text-gray-500'
-                      }`}>
+                      <div
+                        className={`text-[10px] uppercase tracking-wide mb-1 ${
+                          selectedNode === node.id
+                            ? "text-[#4A9B8E]"
+                            : "text-gray-500"
+                        }`}
+                      >
                         {node.label}
                       </div>
                       <div className="text-[15px] font-medium">
                         {node.title}
                       </div>
                     </button>
-                    
+
                     {/* Connector Line */}
                     {index < selectedPath.roadmap.length - 1 && (
                       <div className="w-[1px] h-6 bg-gray-300 my-2"></div>
@@ -157,7 +177,9 @@ export function PathDetails() {
           {/* Right Column - Quick Facts */}
           <div className="lg:col-span-1">
             <div className="bg-white rounded-2xl border border-gray-200 p-6 sticky top-8">
-              <h3 className="text-[15px] text-gray-900 font-semibold mb-6">Quick Facts</h3>
+              <h3 className="text-[15px] text-gray-900 font-semibold mb-6">
+                Quick Facts
+              </h3>
 
               <div className="space-y-6">
                 {/* Prerequisites */}
@@ -166,8 +188,12 @@ export function PathDetails() {
                     <BookOpen className="w-4 h-4 text-[#4A9B8E]" />
                   </div>
                   <div>
-                    <h4 className="text-[13px] text-gray-900 font-medium mb-1">Prerequisites</h4>
-                    <p className="text-[13px] text-gray-600">{selectedPath.prerequisites}</p>
+                    <h4 className="text-[13px] text-gray-900 font-medium mb-1">
+                      Prerequisites
+                    </h4>
+                    <p className="text-[13px] text-gray-600">
+                      {selectedPath.prerequisites}
+                    </p>
                   </div>
                 </div>
 
@@ -177,14 +203,20 @@ export function PathDetails() {
                     <TrendingUpIcon className="w-4 h-4 text-[#4A9B8E]" />
                   </div>
                   <div>
-                    <h4 className="text-[13px] text-gray-900 font-medium mb-1">Growth Potential</h4>
-                    <p className="text-[13px] text-gray-600">{selectedPath.growthPotential}</p>
+                    <h4 className="text-[13px] text-gray-900 font-medium mb-1">
+                      Growth Potential
+                    </h4>
+                    <p className="text-[13px] text-gray-600">
+                      {selectedPath.growthPotential}
+                    </p>
                   </div>
                 </div>
 
                 {/* Skills */}
                 <div>
-                  <h4 className="text-[13px] text-gray-900 font-medium mb-3">Skills You'll Need</h4>
+                  <h4 className="text-[13px] text-gray-900 font-medium mb-3">
+                    Skills You'll Need
+                  </h4>
                   <div className="flex flex-wrap gap-2">
                     {selectedPath.skills.map((skill) => (
                       <span

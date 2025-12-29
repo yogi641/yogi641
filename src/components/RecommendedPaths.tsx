@@ -1,20 +1,86 @@
-import { Star, TrendingUp, BookOpen, TrendingUpIcon, ArrowLeft, Lightbulb } from 'lucide-react';
-import { useNavigate } from 'react-router-dom';
-import { useAppContext } from '../context/AppContext';
-import { getCategoryFromPath, createDescriptionFromPath } from '../utils/treeUtils';
+import {
+  Star,
+  TrendingUp,
+  BookOpen,
+  TrendingUpIcon,
+  ArrowLeft,
+  Lightbulb,
+} from "lucide-react";
+import { useNavigate } from "react-router-dom";
+import { useAppContext } from "../context/AppContext";
+import {
+  getCategoryFromPath,
+  createDescriptionFromPath,
+} from "../utils/treeUtils";
+import { CareerPath, RoadmapNode } from "../context/AppContext";
 
 export function RecommendedPaths() {
   const navigate = useNavigate();
-  const { leafNodes, educationLevel } = useAppContext();
+  const { leafNodes, educationLevel, setSelectedPath } = useAppContext();
 
   // Redirect if no paths available
   if (!leafNodes || leafNodes.length === 0) {
-    navigate('/questions');
+    navigate("/questions");
     return null;
   }
 
   const handleBack = () => {
-    navigate('/questions');
+    navigate("/questions");
+  };
+
+  // Convert PathNode to CareerPath
+  const convertToCareerPath = (node: (typeof leafNodes)[0]): CareerPath => {
+    // Include the final leaf node in the path
+    const fullPath = [...node.pathHistory, node.title];
+
+    const roadmap: RoadmapNode[] = fullPath.map((step, index) => {
+      let id: string;
+      let label: string;
+      let type: "degree" | "domain" | "role";
+
+      if (index === 0) {
+        id = "degree";
+        label = "DEGREE";
+        type = "degree";
+      } else if (index === fullPath.length - 1) {
+        id = "role";
+        label = "GOAL";
+        type = "role";
+      } else {
+        id = `domain-${index - 1}`;
+        label = "DOMAIN";
+        type = "domain";
+      }
+
+      return {
+        id,
+        label,
+        title: step,
+        description:
+          index === fullPath.length - 1 && node.outcome
+            ? node.outcome
+            : `Step ${index + 1} in your career path`,
+        type,
+      };
+    });
+
+    return {
+      id: node.id,
+      title: node.title,
+      description: createDescriptionFromPath(node.pathHistory, node.outcome),
+      educationLevel: educationLevel || "tenth",
+      roadmap,
+      prerequisites: "Complete previous education level",
+      growthPotential: "High potential for growth",
+      skills: ["Communication", "Problem Solving", "Adaptability"],
+      tools: ["Various tools based on field"],
+    };
+  };
+
+  const handleCardClick = (node: (typeof leafNodes)[0]) => {
+    const careerPath = convertToCareerPath(node);
+    setSelectedPath(careerPath);
+    navigate("/path");
   };
 
   // Group leaf nodes by category (first major category in path)
@@ -65,7 +131,8 @@ export function RecommendedPaths() {
             All Career Options for You
           </h1>
           <p className="text-gray-500">
-            Explore {leafNodes.length} career paths available after {educationLevel}
+            Explore {leafNodes.length} career paths available after{" "}
+            {educationLevel}
           </p>
         </div>
 
@@ -77,12 +144,13 @@ export function RecommendedPaths() {
                 <div className="w-2 h-2 bg-[#4A9B8E] rounded-full"></div>
                 {category}
               </h2>
-              
+
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
                 {groupedNodes[category].map((node, index) => (
                   <div
                     key={node.id}
-                    className="bg-white border-2 border-gray-200 rounded-xl p-5 hover:border-[#4A9B8E] hover:shadow-lg transition-all duration-200 group"
+                    onClick={() => handleCardClick(node)}
+                    className="bg-white border-2 border-gray-200 rounded-xl p-5 hover:border-[#4A9B8E] hover:shadow-lg transition-all duration-200 group cursor-pointer"
                   >
                     {/* Icon */}
                     <div className="w-10 h-10 bg-[#E8F5F3] rounded-lg flex items-center justify-center mb-4 group-hover:bg-[#4A9B8E] transition-colors">
@@ -96,7 +164,10 @@ export function RecommendedPaths() {
 
                     {/* Path or Outcome */}
                     <p className="text-sm text-gray-600 mb-4 line-clamp-2">
-                      {createDescriptionFromPath(node.pathHistory, node.outcome)}
+                      {createDescriptionFromPath(
+                        node.pathHistory,
+                        node.outcome
+                      )}
                     </p>
 
                     {/* Breadcrumb Path */}
@@ -104,7 +175,7 @@ export function RecommendedPaths() {
                       <div className="flex items-center gap-1 text-xs text-gray-500">
                         <BookOpen className="w-3 h-3" />
                         <span className="truncate">
-                          {node.pathHistory.slice(0, -1).join(' → ')}
+                          {node.pathHistory.slice(0, -1).join(" → ")}
                         </span>
                       </div>
                     </div>
@@ -119,8 +190,9 @@ export function RecommendedPaths() {
         <div className="mt-12 bg-gradient-to-br from-[#1F4A45] to-[#4A9B8E] rounded-2xl p-8 text-white">
           <h2 className="text-2xl mb-4">What's Next?</h2>
           <p className="text-gray-100 mb-6">
-            You have {leafNodes.length} potential career paths to explore. Each path offers unique opportunities 
-            for growth and success. Take your time to research and choose the one that aligns best with your 
+            You have {leafNodes.length} potential career paths to explore. Each
+            path offers unique opportunities for growth and success. Take your
+            time to research and choose the one that aligns best with your
             interests, strengths, and goals.
           </p>
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
