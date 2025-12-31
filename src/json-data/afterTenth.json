@@ -11,30 +11,24 @@
               "title": "Intermediate (10+2)",
               "options": [
                 {
-                  "title": "MPC",
-                  "outcome": "Engineering, Tech, Research"
+                  "title": "MPC"
                 },
                 {
-                  "title": "BiPC",
-                  "outcome": "Medical, Life Sciences"
+                  "title": "BiPC"
                 },
                 {
-                  "title": "CEC",
-                  "outcome": "Law, Civil Services, Commerce"
+                  "title": "CEC"
                 },
                 {
-                  "title": "MEC",
-                  "outcome": "Finance, Accounting, Management"
+                  "title": "MEC"
                 },
                 {
-                  "title": "HEC / Arts",
-                  "outcome": "Humanities, Govt Exams, Teaching"
+                  "title": "HEC / Arts"
                 }
               ]
             },
             {
-              "title": "Open Intermediate",
-              "outcome": "Flexible study, gap years, parallel job or skill"
+              "title": "Open Intermediate"
             }
           ]
         },
@@ -50,8 +44,7 @@
                 { "title": "ECE" },
                 { "title": "CSE" },
                 {
-                  "title": "Automobile",
-                  "outcome": "Lateral entry to BTech, core jobs"
+                  "title": "Automobile"
                 }
               ]
             },

@@ -5,10 +5,134 @@ import {
   BookOpen,
   MessageCircle,
   Sparkles,
+  Settings,
+  X,
+  Wifi,
+  Globe,
+  RefreshCw,
 } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import { useAppContext } from "../context/AppContext";
 import { AIAssistant } from "./AIAssistant";
+import { ModelSelector } from "./ModelSelector";
+
+// Import the MODELS array from ModelSelector
+const MODELS = [
+  // Offline LM Studio Models
+  {
+    id: "meta-llama-3-8b-instruct",
+    name: "Meta: Llama 3 8B Instruct",
+    provider: "LM Studio",
+    context: "131K",
+    type: "offline",
+    description: "Fast and efficient 8B parameter model"
+  },
+  {
+    id: "meta-llama-3.2-3b-instruct",
+    name: "Meta: Llama 3.2 3B Instruct", 
+    provider: "LM Studio",
+    context: "131K",
+    type: "offline",
+    description: "Lightweight 3B model, optimized for speed"
+  },
+  {
+    id: "qwen2.5-vl-7b-instruct",
+    name: "Qwen: Qwen2.5-VL 7B Instruct",
+    provider: "LM Studio", 
+    context: "33K",
+    type: "offline",
+    description: "Multimodal model with vision capabilities"
+  },
+  {
+    id: "hermes-3-405b-instruct",
+    name: "Nous: Hermes 3 405B Instruct",
+    provider: "LM Studio",
+    context: "131K",
+    type: "offline",
+    description: "Industry-standard 7.3B parameter model"
+  },
+  // Online OpenRouter Models
+  {
+    id: "meta-llama/llama-3.1-405b:free",
+    name: "Meta: Llama 3.1 405B Instruct",
+    provider: "OpenRouter",
+    context: "131K", 
+    type: "online",
+    description: "Free tier, 2.2B tokens"
+  },
+  {
+    id: "google/gemini-2.0-flash-exp:free",
+    name: "Google: Gemini 2.0 Flash Exp",
+    provider: "OpenRouter",
+    context: "1M",
+    type: "online",
+    description: "Free tier, 1.43B tokens"
+  },
+  {
+    id: "openai/gpt-oss-120b:free",
+    name: "OpenAI: GPT-OSS 120B",
+    provider: "OpenRouter",
+    context: "131K",
+    type: "online",
+    description: "Free tier, 1.91B tokens"
+  },
+  {
+    id: "nvidia/nemotron-nano-12b-v2:free",
+    name: "NVIDIA: Nemotron Nano 12B V2",
+    provider: "OpenRouter",
+    context: "128K",
+    type: "online",
+    description: "Free tier, 5.88B tokens"
+  },
+  {
+    id: "deepseek/deepseek-r1-0528:free",
+    name: "DeepSeek: DeepSeek R1 0528",
+    provider: "OpenRouter",
+    context: "164K",
+    type: "online",
+    description: "Free tier, 3.29B tokens"
+  },
+  {
+    id: "mistralai/devstral-2512:free",
+    name: "Mistral: Devstral 2512",
+    provider: "OpenRouter",
+    context: "262K",
+    type: "online",
+    description: "Free tier, 119B tokens"
+  },
+  {
+    id: "google/gemma-3-27b-it:free",
+    name: "Google: Gemma 3 27B IT",
+    provider: "OpenRouter",
+    context: "131K",
+    type: "online",
+    description: "Free tier, 2.65B tokens"
+  },
+  {
+    id: "qwen/qwen-2.5-vl-7b-instruct:free",
+    name: "Qwen: Qwen2.5-VL 7B Instruct",
+    provider: "OpenRouter",
+    context: "33K",
+    type: "online",
+    description: "Free tier, multimodal"
+  },
+  {
+    id: "nvidia/nemotron-3-nano-30b-a3b:free",
+    name: "NVIDIA: Nemotron 3 Nano 30B A3B",
+    provider: "OpenRouter",
+    context: "256K",
+    type: "online",
+    description: "Free tier, 10.3B tokens"
+  },
+  {
+    id: "mistralai/mistral-7b-instruct:free",
+    name: "Mistral: Mistral 7B Instruct",
+    provider: "OpenRouter",
+    context: "33K",
+    type: "online",
+    description: "Free tier, 448M tokens"
+  }
+];
 
 export function PathDetails() {
   const navigate = useNavigate();
@@ -16,10 +140,26 @@ export function PathDetails() {
 
   const [selectedNode, setSelectedNode] = useState<string>("role");
   const [showAssistant, setShowAssistant] = useState(false);
+  const [showModelSelector, setShowModelSelector] = useState(false);
+  const [selectedModel, setSelectedModel] = useState<any>({
+    id: 'meta-llama-3-8b-instruct',
+    name: 'Meta: Llama 3 8B Instruct',
+    provider: 'LM Studio',
+    type: 'offline'
+  });
+
   const [aiDescription, setAiDescription] = useState<string>("");
   const [isLoadingDescription, setIsLoadingDescription] = useState(false);
+  const [descriptionLength, setDescriptionLength] = useState<"short" | "long">("short");
   const [quickFacts, setQuickFacts] = useState<string>("");
   const [isLoadingFacts, setIsLoadingFacts] = useState(false);
+  const [structuredData, setStructuredData] = useState<any>(null);
+  const [isLoadingData, setIsLoadingData] = useState(false);
+
+  const DESCRIPTION_CONFIG = {
+    short: { maxTokens: 150, label: "Short" },
+    long: { maxTokens: 450, label: "Long" }
+  };
 
   // Redirect if no path selected
   if (!selectedPath) {
@@ -29,36 +169,84 @@ export function PathDetails() {
 
   // Fetch AI-generated quick facts when path is selected
   useEffect(() => {
-    const fetchQuickFacts = async () => {
-      setIsLoadingFacts(true);
+    fetchQuickFacts();
+  }, [selectedPath]);
+
+  const fetchQuickFacts = async () => {
+    setIsLoadingFacts(true);
+    try {
+      const response = await fetch('http://localhost:5000/api/chat', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          message: `Generate 3-5 quick facts about the ${selectedPath.title} career path. Each fact should be one line maximum with a simple one-word heading followed by a colon. Format: "**Heading**: Brief fact". Focus on skills, subjects, and career options specific to ${selectedPath.title} career path.`,
+          careerPath: selectedPath,
+          maxTokens: 100,
+          model: selectedModel.type === 'online' ? `openrouter:${selectedModel.id}` : selectedModel.id
+        })
+      });
+
+      if (!response.ok) {
+        const errorData = await response.json().catch(() => ({}));
+        
+        if (errorData.isLimitError) {
+          setQuickFacts(errorData.message || 'This model has reached its usage limit. Please try another model or switch to offline mode.');
+          setIsLoadingFacts(false);
+          return;
+        }
+        
+        throw new Error('Failed to get quick facts');
+      }
+
+      const data = await response.json() as { response: string };
+      setQuickFacts(data.response);
+    } catch (error) {
+      console.error('Error fetching quick facts:', error);
+      setQuickFacts('Quick facts unavailable');
+    } finally {
+      setIsLoadingFacts(false);
+    }
+  };
+
+  // Fetch structured data when path is selected
+  useEffect(() => {
+    const fetchStructuredData = async () => {
+      setIsLoadingData(true);
       try {
-        const response = await fetch('http://localhost:5000/api/chat', {
+        const response = await fetch('http://localhost:5000/api/skills', {
           method: 'POST',
           headers: {
             'Content-Type': 'application/json',
           },
           body: JSON.stringify({
-            message: `Provide 3-4 quick facts about ${selectedPath.title} career path, including prerequisites, growth potential, and key skills needed.`,
             careerPath: selectedPath
           })
         });
 
         if (!response.ok) {
-          throw new Error('Failed to get quick facts');
+          throw new Error('Failed to get structured data');
         }
 
-        const data = await response.json() as { response: string };
-        setQuickFacts(data.response);
+        const data = await response.json();
+        setStructuredData(data);
       } catch (error) {
-        console.error('Quick facts fetch failed:', error);
-        // Fallback to static facts
-        setQuickFacts(`Prerequisites: ${selectedPath.prerequisites}\n\nGrowth Potential: ${selectedPath.growthPotential}\n\nKey Skills: ${selectedPath.skills.slice(0, 3).join(', ')}`);
+        console.error('Error fetching structured data:', error);
+        setStructuredData({
+          mode: 'fallback',
+          data: {
+            'Skill': ['Computer Basics', 'Web Design', 'Programming'],
+            'Education': ['Computer Science'],
+            'Subjects': ['Mathematics', 'Programming']
+          }
+        });
       } finally {
-        setIsLoadingFacts(false);
+        setIsLoadingData(false);
       }
     };
 
-    fetchQuickFacts();
+    fetchStructuredData();
   }, [selectedPath]);
 
   const handleNodeClick = async (nodeId: string) => {
@@ -76,14 +264,26 @@ export function PathDetails() {
           'Content-Type': 'application/json',
         },
         body: JSON.stringify({
-          message: `Describe this career step: "${node.title}" for becoming a ${selectedPath.title}.`,
-          careerPath: selectedPath
+          message: descriptionLength === "short" 
+            ? `Describe this career step: "${node.title}" for becoming a ${selectedPath.title}. Write 1-2 medium-sized paragraphs only. Do NOT use any headings, steps, bullet points, or numbered lists. Just provide a simple, continuous paragraph description.`
+            : `Describe this career step: "${node.title}" for becoming a ${selectedPath.title}. Use markdown formatting with **bold headings** for key terms. Structure your response with clear headings like "**Step X**: Description, "**Skills Required**: List of skills, "**Career Impact**: How this step helps. Use bullet points for lists. Provide detailed, structured information.`,
+          careerPath: selectedPath,
+          maxTokens: DESCRIPTION_CONFIG[descriptionLength].maxTokens,
+          model: selectedModel.type === 'online' ? `openrouter:${selectedModel.id}` : selectedModel.id
         })
       });
 
       if (!response.ok) {
-        throw new Error('Failed to get AI description');
-      }
+          const errorData = await response.json().catch(() => ({}));
+          
+          if (errorData.isLimitError) {
+            setAiDescription(errorData.message || 'This model has reached its usage limit. Please try another model or switch to offline mode.');
+            setIsLoadingDescription(false);
+            return;
+          }
+          
+          throw new Error('Failed to get AI description');
+        }
 
       const data = await response.json() as { response: string };
       setAiDescription(data.response);
@@ -217,6 +417,25 @@ export function PathDetails() {
                           {selectedNodeData.title}
                         </h4>
                         
+                        {/* Description Length Selector */}
+                        <div className="mb-3">
+                          <div className="flex gap-2">
+                            {(["short", "long"] as const).map((length) => (
+                              <button
+                                key={length}
+                                onClick={() => setDescriptionLength(length)}
+                                className={`px-3 py-1 text-xs font-medium rounded-full transition-all ${
+                                  descriptionLength === length
+                                    ? "bg-[#4A9B8E] text-white"
+                                    : "bg-gray-100 text-gray-600 hover:bg-gray-200"
+                                }`}
+                              >
+                                {DESCRIPTION_CONFIG[length].label}
+                              </button>
+                            ))}
+                          </div>
+                        </div>
+                        
                         {/* AI-Generated Description */}
                         {isLoadingDescription ? (
                           <div className="flex items-center gap-2 text-sm text-gray-600">
@@ -226,7 +445,7 @@ export function PathDetails() {
                         ) : aiDescription ? (
                           <div className="text-sm text-gray-700 leading-relaxed space-y-2">
                             {/* Original Description */}
-                            <div className="pb-2 border-b border-gray-200">
+                            <div className="pb-2">
                               <p className="text-gray-600 leading-relaxed">
                                 {selectedNodeData.description}
                               </p>
@@ -239,7 +458,13 @@ export function PathDetails() {
                                 <span className="text-xs font-medium text-green-700">AI</span>
                               </div>
                             </div>
-                            <div className="whitespace-pre-wrap text-gray-800">{aiDescription}</div>
+                            <div className="whitespace-pre-wrap text-gray-800" dangerouslySetInnerHTML={{ 
+                              __html: aiDescription
+                                .replace(/(?<!\w)\*(\w[^*]+)\*(?!\w)/g, '<br><strong>$1</strong>')
+                                .replace(/\*\*([^*]+)\*\*/g, '<br><strong>$1</strong>')
+                                .replace(/\s*\*/g, '')
+                                .replace(/\*\s*/g, '')
+                            }}></div>
                           </div>
                         ) : (
                           <p className="text-sm text-gray-600 leading-relaxed">
@@ -267,57 +492,174 @@ export function PathDetails() {
 
           {/* Right Column - Quick Facts */}
           <div className="lg:col-span-1">
-            <div className="bg-white rounded-2xl border border-gray-200 p-6 sticky top-8">
-              <h3 className="text-[15px] text-gray-900 font-semibold mb-6">
-                Quick Facts
-              </h3>
-
-              <div className="space-y-6">
-                {/* AI-Generated Quick Facts */}
-                <div className="space-y-4">
-                  <div className="flex items-center gap-2 mb-3">
-                    <div className="flex items-center gap-1 px-2 py-1 bg-green-100 rounded-full">
-                      <Sparkles className="w-3 h-3 text-green-700" />
-                      <span className="text-xs font-medium text-green-700">AI</span>
+            <div className="bg-white rounded-2xl border border-gray-200 p-6 sticky top-8 mb-8">
+              {/* Model Selector Section - Top */}
+              <div className="mb-6">
+                <h3 className="text-[15px] text-gray-900 font-semibold mb-4">
+                  AI Model Selection
+                </h3>
+                <button
+                  onClick={() => setShowModelSelector(true)}
+                  className="w-full flex items-center justify-center gap-2 px-4 py-3 bg-[#4A9B8E] text-white rounded-lg hover:bg-[#3d8275] transition-colors"
+                >
+                  <Settings className="w-4 h-4" />
+                  <span className="text-sm font-medium">Choose AI Model</span>
+                </button>
+                
+                {/* Current Model Display */}
+                <div className="mt-3 p-3 bg-gray-50 rounded-lg border border-gray-200">
+                  <div className="flex items-center justify-between">
+                    <div>
+                      <p className="text-xs text-gray-500">Current Model</p>
+                      <p className="text-sm font-medium text-gray-900">{selectedModel.name}</p>
+                      <p className="text-xs text-gray-500">{selectedModel.provider}</p>
+                    </div>
+                    <div className={`px-2 py-1 text-xs rounded-full ${
+                      selectedModel.type === 'online' 
+                        ? 'bg-green-100 text-green-700' 
+                        : 'bg-blue-100 text-blue-700'
+                    }`}>
+                      {selectedModel.type === 'online' ? 'Online' : 'Offline'}
                     </div>
                   </div>
-                  {isLoadingFacts ? (
-                    <div className="flex items-center gap-2 text-sm text-gray-600">
-                      <div className="w-4 h-4 border-2 border-gray-300 border-t-transparent rounded-full animate-spin"></div>
-                      <span>Generating quick facts...</span>
+                </div>
+              </div>
+
+              {/* Line Divider */}
+              <div className="border-t border-gray-200 pt-6">
+
+                {/* Quick Facts Section - Below */}
+                <div className="space-y-6 mb-6">
+                  <h3 className="text-[15px] text-gray-900 font-semibold mb-4">
+                    Quick Facts
+                  </h3>
+                  <div className="space-y-4">
+                    <div className="flex items-center justify-between mb-3">
+                      <div className="flex items-center gap-1 px-2 py-1 bg-green-100 rounded-full">
+                        <Sparkles className="w-3 h-3 text-green-700" />
+                        <span className="text-xs font-medium text-green-700">AI Quick Facts</span>
+                      </div>
+                      <button
+                        onClick={() => fetchQuickFacts()}
+                        disabled={isLoadingFacts}
+                        className="text-gray-500 hover:text-gray-700 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+                        title="Reload quick facts"
+                      >
+                        <RefreshCw className={`w-4 h-4 ${isLoadingFacts ? 'animate-spin' : ''}`} />
+                      </button>
                     </div>
-                  ) : (
-                    <div className="space-y-3">
-                      {quickFacts.split('\n').filter((fact, index) => {
-                        // Filter out empty lines and context lines
-                        return fact.trim() && !fact.includes('. Start:') && !fact.includes('. Goal:') && index > 0;
-                      }).map((fact, index) => (
-                        <div key={index} className="flex items-start gap-3">
-                          <div className="w-2 h-2 bg-green-500 rounded-full mt-1.5 flex-shrink-0"></div>
-                          <p className="text-[13px] text-gray-700 leading-relaxed">
-                            {fact.replace(/^[\s••·-]+/, '').trim()}
-                          </p>
-                        </div>
-                      ))}
-                    </div>
-                  )}
+                    {isLoadingFacts ? (
+                      <div className="flex items-center gap-2 text-sm text-gray-600">
+                        <div className="w-4 h-4 border-2 border-gray-300 border-t-transparent rounded-full animate-spin"></div>
+                        <span>Generating quick facts...</span>
+                      </div>
+                    ) : (
+                      <div className="space-y-2">
+                        {quickFacts.split('\n').filter((fact, index) => {
+                          // Filter out empty lines and context lines
+                          return fact.trim() && !fact.includes('. Start:') && !fact.includes('. Goal:') && !fact.includes('Quick Facts:') && index > 0;
+                        }).map((fact, index) => (
+                          <div key={index} className="flex items-start">
+                            <div className="w-2 h-2 bg-green-500 rounded-full mt-1.5 flex-shrink-0"></div>
+                            <div 
+                              className="text-[13px] text-gray-700 leading-relaxed" 
+                              dangerouslySetInnerHTML={{ 
+                                __html: fact.replace(/^[\s••·\-0-9.]+/, '').trim()
+                                  .replace(/(?<!\w)\*(\w[^*]+)\*(?!\w)/g, '<br><strong>$1</strong>')
+                                  .replace(/\*\*([^*]+)\*\*/g, '<br><strong>$1</strong>')
+                                  .replace(/\s*\*/g, '')
+                                  .replace(/\*\s*/g, '')
+                              }}
+                            />
+                          </div>
+                        ))}
+                      </div>
+                    )}
+                  </div>
                 </div>
 
-                {/* Skills Section - Always Visible */}
-                <div className="border-t border-gray-200 pt-6">
+                {/* Line Divider */}
+                <div className="border-t border-gray-200 pt-6 mb-4">
+
+                  {/* Structured Data Section - Always Visible */}
                   <h4 className="text-[13px] text-gray-900 font-medium mb-3">
-                    Skills You'll Need
+                    Career Information
                   </h4>
-                  <div className="flex flex-wrap gap-2">
-                    {selectedPath.skills.map((skill) => (
-                      <span
-                        key={skill}
-                        className="px-3 py-1.5 bg-gray-100 text-gray-700 text-[12px] rounded-full"
-                      >
-                        {skill}
-                      </span>
-                    ))}
-                  </div>
+                  {isLoadingData ? (
+                    <div className="flex items-center gap-2 text-sm text-gray-600">
+                      <div className="w-4 h-4 border-2 border-gray-300 border-t-transparent rounded-full animate-spin"></div>
+                      <span>Loading career information...</span>
+                    </div>
+                  ) : structuredData && structuredData.data ? (
+                    <div className="space-y-4">
+                      {/* Handle new exact_match_clean structure */}
+                      {structuredData.data.csv_results ? (
+                        Object.entries(structuredData.data.csv_results).map(([category, records]) => {
+                          if (!Array.isArray(records) || records.length === 0) return null;
+                          
+                          // Extract unique values from all records for this category
+                          const uniqueValues = new Set<string>();
+                          records.forEach((record: any) => {
+                            Object.entries(record).forEach(([key, value]) => {
+                              if (key !== 'ID' && key !== 'text' && value) {
+                                uniqueValues.add(String(value));
+                              }
+                            });
+                          });
+                          
+                          const valuesArray = Array.from(uniqueValues);
+                          
+                          return (
+                            <div key={category} className="bg-gray-50 rounded-lg p-3">
+                              <h5 className="text-[12px] font-semibold text-gray-800 mb-2 capitalize">
+                                {category.replace(/_/g, ' ')}
+                              </h5>
+                              <div className="flex flex-wrap gap-2">
+                                {valuesArray.map((value: string, index: number) => (
+                                  <span
+                                    key={index}
+                                    className="px-3 py-1.5 bg-blue-100 text-blue-700 text-[11px] rounded-full"
+                                  >
+                                    {value}
+                                  </span>
+                                ))}
+                              </div>
+                            </div>
+                          );
+                        })
+                      ) : (
+                        /* Handle old structure for fallback */
+                        Object.entries(structuredData.data).map(([category, values]) => {
+                          // Skip internal fields
+                          if (category === 'ID' || category === 'text' || category === 'keyword' || category === 'total_matches' || category === 'csv_results') return null;
+                          
+                          const valueArray = Array.isArray(values) ? values : [values];
+                          
+                          return (
+                            <div key={category} className="bg-gray-50 rounded-lg p-3">
+                              <h5 className="text-[12px] font-semibold text-gray-800 mb-2 capitalize">
+                                {category.replace(/_/g, ' ')}
+                              </h5>
+                              <div className="flex flex-wrap gap-2">
+                                {valueArray.map((value: string, index: number) => (
+                                  <span
+                                    key={index}
+                                    className="px-3 py-1.5 bg-blue-100 text-blue-700 text-[11px] rounded-full"
+                                  >
+                                    {value}
+                                  </span>
+                                ))}
+                              </div>
+                            </div>
+                          );
+                        })
+                      )}
+                    </div>
+                  ) : (
+                    <div className="text-sm text-gray-600">
+                      No career information available
+                    </div>
+                  )}
                 </div>
               </div>
             </div>
@@ -338,7 +680,109 @@ export function PathDetails() {
         <AIAssistant
           careerPath={selectedPath}
           onClose={() => setShowAssistant(false)}
+          selectedModel={selectedModel}
         />
+      )}
+
+      {/* Model Selector Panel */}
+      {showModelSelector && (
+        <div style={{position: 'fixed', top: 0, left: 0, right: 0, bottom: 0, backgroundColor: 'rgba(0,0,0,0.7)', zIndex: 9999, display: 'flex', alignItems: 'center', justifyContent: 'center'}}>
+          <div style={{backgroundColor: 'white', padding: '0px', borderRadius: '15px', border: '3px solid red', maxWidth: '500px', width: '90%', maxHeight: '80vh', overflow: 'hidden'}}>
+            {/* Header */}
+            <div style={{padding: '20px', borderBottom: '1px solid #e5e7eb', display: 'flex', alignItems: 'center', justifyContent: 'space-between'}}>
+              <h2 style={{fontSize: '18px', fontWeight: 'bold', margin: 0}}>Choose AI Model</h2>
+              <button 
+                onClick={() => setShowModelSelector(false)}
+                style={{background: 'none', border: 'none', cursor: 'pointer', padding: '5px', borderRadius: '5px'}}
+              >
+                <X size={20} />
+              </button>
+            </div>
+            
+            {/* Current Model */}
+            <div style={{padding: '15px 20px', backgroundColor: '#f8f9fa', borderBottom: '1px solid #e5e7eb'}}>
+              <p style={{fontSize: '12px', color: '#6b7280', margin: '0 0 5px 0'}}>Current Model</p>
+              <div style={{display: 'flex', alignItems: 'center', justifyContent: 'space-between'}}>
+                <div>
+                  <p style={{fontSize: '14px', fontWeight: '600', margin: 0}}>{selectedModel.name}</p>
+                  <p style={{fontSize: '12px', color: '#6b7280', margin: 0}}>{selectedModel.provider}</p>
+                </div>
+                <div style={{padding: '4px 8px', fontSize: '10px', borderRadius: '12px', backgroundColor: selectedModel.type === 'online' ? '#d1fae5' : '#dbeafe', color: selectedModel.type === 'online' ? '#065f46' : '#1e40af'}}>
+                  {selectedModel.type === 'online' ? 'Online' : 'Offline'}
+                </div>
+              </div>
+            </div>
+            
+            {/* Models List */}
+            <div style={{padding: '20px', maxHeight: '400px', overflowY: 'auto'}}>
+              {/* Offline Models */}
+              <div style={{marginBottom: '20px'}}>
+                <h3 style={{fontSize: '14px', fontWeight: '600', margin: '0 0 10px 0', display: 'flex', alignItems: 'center', gap: '8px'}}>
+                  <Wifi size={16} style={{color: '#4A9B8E'}} />
+                  Offline Models
+                </h3>
+                <div style={{display: 'flex', flexDirection: 'column', gap: '8px'}}>
+                  {MODELS.filter(m => m.type === 'offline').map((model) => (
+                    <div
+                      key={model.id}
+                      onClick={() => {
+                        setSelectedModel(model);
+                        setShowModelSelector(false);
+                      }}
+                      style={{padding: '12px', border: `2px solid ${selectedModel.id === model.id ? '#4A9B8E' : '#e5e7eb'}`, borderRadius: '8px', cursor: 'pointer', backgroundColor: selectedModel.id === model.id ? '#f0fdf4' : 'white', transition: 'all 0.2s'}}
+                      onMouseEnter={(e) => e.currentTarget.style.borderColor = '#4A9B8E'}
+                      onMouseLeave={(e) => e.currentTarget.style.borderColor = selectedModel.id === model.id ? '#4A9B8E' : '#e5e7eb'}
+                    >
+                      <div style={{display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', marginBottom: '4px'}}>
+                        <h4 style={{fontSize: '13px', fontWeight: '500', margin: 0, flex: 1}}>{model.name}</h4>
+                        <span style={{fontSize: '10px', padding: '2px 6px', borderRadius: '10px', backgroundColor: '#dbeafe', color: '#1e40af', marginLeft: '8px'}}>
+                          Offline
+                        </span>
+                      </div>
+                      <p style={{fontSize: '11px', color: '#6b7280', margin: '0 0 8px 0'}}>{model.description}</p>
+                      <div style={{display: 'flex', gap: '12px', fontSize: '10px', color: '#9ca3af'}}>
+                        <span>LM Studio</span>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+              
+              {/* Online Models */}
+              <div>
+                <h3 style={{fontSize: '14px', fontWeight: '600', margin: '0 0 10px 0', display: 'flex', alignItems: 'center', gap: '8px'}}>
+                  <Globe size={16} style={{color: '#2563eb'}} />
+                  Online Models
+                </h3>
+                <div style={{display: 'flex', flexDirection: 'column', gap: '8px'}}>
+                  {MODELS.filter(m => m.type === 'online').map((model) => (
+                    <div
+                      key={model.id}
+                      onClick={() => {
+                        setSelectedModel(model);
+                        setShowModelSelector(false);
+                      }}
+                      style={{padding: '12px', border: `2px solid ${selectedModel.id === model.id ? '#2563eb' : '#e5e7eb'}`, borderRadius: '8px', cursor: 'pointer', backgroundColor: selectedModel.id === model.id ? '#eff6ff' : 'white', transition: 'all 0.2s'}}
+                      onMouseEnter={(e) => e.currentTarget.style.borderColor = '#2563eb'}
+                      onMouseLeave={(e) => e.currentTarget.style.borderColor = selectedModel.id === model.id ? '#2563eb' : '#e5e7eb'}
+                    >
+                      <div style={{display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', marginBottom: '4px'}}>
+                        <h4 style={{fontSize: '13px', fontWeight: '500', margin: 0, flex: 1}}>{model.name}</h4>
+                        <span style={{fontSize: '10px', padding: '2px 6px', borderRadius: '10px', backgroundColor: '#d1fae5', color: '#065f46', marginLeft: '8px'}}>
+                          Online
+                        </span>
+                      </div>
+                      <p style={{fontSize: '11px', color: '#6b7280', margin: '0 0 8px 0'}}>{model.description}</p>
+                      <div style={{display: 'flex', gap: '12px', fontSize: '10px', color: '#9ca3af'}}>
+                        <span>OpenRouter</span>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
       )}
 
       {/* Footer */}
