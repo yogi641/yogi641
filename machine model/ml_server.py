@@ -32,14 +32,14 @@ def row_to_text(row):
         if pd.notna(val)
     )
 
-def exact_match_clean(keyword, csv_name=None):
+def search_by_keyword(keyword, csv_name=None):
     """
-    Clean exact match function for CSV fetching
+    Search by keyword function for CSV fetching
     Args:
         keyword: Search term
         csv_name: Optional specific CSV to search (education, skills, jobs, exams, business, additional)
     Returns:
-        Dictionary with exact matches from CSV
+        Dictionary with keyword matches from CSV formatted as separate sections
     """
     keyword = keyword.lower()
     results = {}
@@ -50,7 +50,16 @@ def exact_match_clean(keyword, csv_name=None):
         if not df.empty:
             matches = df[df["text"].str.contains(keyword, na=False, case=False)]
             if not matches.empty:
-                results[csv_name] = matches.to_dict('records')
+                # Format as separate sections for each column
+                formatted_results = {}
+                for _, row in matches.iterrows():
+                    for col, val in row.items():
+                        if col not in ['ID', 'text'] and pd.notna(val):
+                            if col not in formatted_results:
+                                formatted_results[col] = []
+                            if val not in formatted_results[col]:
+                                formatted_results[col].append(str(val))
+                results[csv_name] = formatted_results
         return {"csv_name": csv_name, "keyword": keyword, "results": results}
     
     # Search all CSVs
@@ -60,7 +69,16 @@ def exact_match_clean(keyword, csv_name=None):
             
         matches = df[df["text"].str.contains(keyword, na=False, case=False)]
         if not matches.empty:
-            results[name] = matches.to_dict('records')
+            # Format as separate sections for each column
+            formatted_results = {}
+            for _, row in matches.iterrows():
+                for col, val in row.items():
+                    if col not in ['ID', 'text'] and pd.notna(val):
+                        if col not in formatted_results:
+                            formatted_results[col] = []
+                        if val not in formatted_results[col]:
+                            formatted_results[col].append(str(val))
+            results[name] = formatted_results
     
     return {
         "keyword": keyword,
@@ -69,13 +87,13 @@ def exact_match_clean(keyword, csv_name=None):
     }
 
 def recommend_clean(input_text, top_k=5):
-    """Simple recommendation using exact_match_clean only"""
-    # Use exact_match_clean for all CSVs
-    result = exact_match_clean(input_text)
+    """Simple recommendation using search_by_keyword only"""
+    # Use search_by_keyword for all CSVs
+    result = search_by_keyword(input_text)
     
     if result.get('total_matches', 0) > 0:
         return {
-            "mode": "exact_match_clean",
+            "mode": "search_by_keyword",
             "input": input_text,
             "data": result
         }
@@ -145,7 +163,7 @@ def initialize_model():
 
 @app.route('/api/exact_match', methods=['POST'])
 def exact_match_endpoint():
-    """Exact match search endpoint"""
+    """Keyword search endpoint"""
     try:
         data = request.get_json()
         keyword = data.get('keyword', '')
@@ -154,22 +172,22 @@ def exact_match_endpoint():
         if not keyword:
             return jsonify({"error": "Keyword is required"}), 400
         
-        print(f"Exact match search for: {keyword} in CSV: {csv_name or 'all'}")
+        print(f"Keyword search for: {keyword} in CSV: {csv_name or 'all'}")
         
-        # Use exact_match_clean function
-        result = exact_match_clean(keyword, csv_name)
+        # Use search_by_keyword function
+        result = search_by_keyword(keyword, csv_name)
         
         print(f"Found {result.get('total_matches', 0)} matches")
         
         return jsonify(result)
         
     except Exception as e:
-        print(f"Error in exact_match endpoint: {e}")
-        return jsonify({"error": "Failed to search exact matches"}), 500
+        print(f"Error in keyword search endpoint: {e}")
+        return jsonify({"error": "Failed to search keywords"}), 500
 
 @app.route('/api/recommend', methods=['POST'])
 def recommend():
-    """Main recommendation endpoint using exact_match_clean only"""
+    """Main recommendation endpoint using search_by_keyword only"""
     try:
         data = request.get_json()
         career_path = data.get('careerPath', {})
@@ -180,7 +198,7 @@ def recommend():
         
         print(f"Getting recommendations for: {query}")
         
-        # Get recommendations using recommend_clean (exact_match_clean only)
+        # Get recommendations using recommend_clean (search_by_keyword only)
         result = recommend_clean(query, top_k=7)
         
         print(f"Found structured data: {result}")

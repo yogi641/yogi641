@@ -582,51 +582,45 @@ export function PathDetails() {
                 <div className="border-t border-gray-200 pt-6 mb-4">
 
                   {/* Structured Data Section - Always Visible */}
-                  <h4 className="text-[13px] text-gray-900 font-medium mb-3">
-                    Career Information
-                  </h4>
                   {isLoadingData ? (
                     <div className="flex items-center gap-2 text-sm text-gray-600">
                       <div className="w-4 h-4 border-2 border-gray-300 border-t-transparent rounded-full animate-spin"></div>
                       <span>Loading career information...</span>
                     </div>
                   ) : structuredData && structuredData.data ? (
-                    <div className="space-y-4">
-                      {/* Handle new exact_match_clean structure */}
+                    <div className="space-y-6">
+                      {/* Handle new search_by_keyword structure with formatted sections */}
                       {structuredData.data.csv_results ? (
-                        Object.entries(structuredData.data.csv_results).map(([category, records]) => {
-                          if (!Array.isArray(records) || records.length === 0) return null;
-                          
-                          // Extract unique values from all records for this category
-                          const uniqueValues = new Set<string>();
-                          records.forEach((record: any) => {
-                            Object.entries(record).forEach(([key, value]) => {
-                              if (key !== 'ID' && key !== 'text' && value) {
-                                uniqueValues.add(String(value));
-                              }
-                            });
-                          });
-                          
-                          const valuesArray = Array.from(uniqueValues);
-                          
-                          return (
-                            <div key={category} className="bg-gray-50 rounded-lg p-3">
-                              <h5 className="text-[12px] font-semibold text-gray-800 mb-2 capitalize">
-                                {category.replace(/_/g, ' ')}
-                              </h5>
-                              <div className="flex flex-wrap gap-2">
-                                {valuesArray.map((value: string, index: number) => (
-                                  <span
-                                    key={index}
-                                    className="px-3 py-1.5 bg-blue-100 text-blue-700 text-[11px] rounded-full"
-                                  >
-                                    {value}
-                                  </span>
-                                ))}
-                              </div>
+                        Object.entries(structuredData.data.csv_results).map(([category, sections], categoryIndex) => (
+                          <div key={category} className="m-0">
+                            <h4 className="text-[14px] font-bold text-gray-900 uppercase">
+                              <b>{category.replace(/_/g, ' ')}</b>
+                            </h4>
+                            <div className="space-y-4 mb-3">
+                              {Object.entries(sections as Record<string, string[]>).map(([sectionTitle, values]) => (
+                                <div key={sectionTitle} className="bg-gray-50 rounded-lg p-0 ">
+                                  <h5 className="text-[13px] font-semibold text-gray-800 mb-2 capitalize">
+                                    {sectionTitle}
+                                  </h5>
+                                  <div className="flex flex-wrap gap-2">
+                                    {Array.isArray(values) && values.map((value: string, index: number) => (
+                                      <span
+                                        key={index}
+                                        className="px-3 py-1.5 bg-blue-100 text-blue-700 text-[11px] rounded-full"
+                                      >
+                                        {value}
+                                      </span>
+                                    ))}
+                                  </div>
+                                </div>
+                              ))}
                             </div>
-                          );
-                        })
+                            {/* Add divider between main categories (but not after last one) */}
+                            {categoryIndex < Object.keys(structuredData.data.csv_results).length - 1 && (
+                              <div className="border-t border-gray-200 my-6"></div>
+                            )}
+                          </div>
+                        ))
                       ) : (
                         /* Handle old structure for fallback */
                         Object.entries(structuredData.data).map(([category, values]) => {
