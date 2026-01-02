@@ -169,20 +169,51 @@ export function PathDetails() {
 
   // Fetch AI-generated quick facts when path is selected
   useEffect(() => {
-    fetchQuickFacts();
+    generateQuickFacts();
   }, [selectedPath]);
 
-  const fetchQuickFacts = async () => {
+  const generateQuickFacts = async () => {
     setIsLoadingFacts(true);
     try {
+      // First, fetch CSV data for the career path
+      let csvData = {};
+      try {
+        const csvResponse = await fetch('http://localhost:5001/api/skills', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify({
+            careerPath: selectedPath
+          })
+        });
+        
+        if (csvResponse.ok) {
+          csvData = await csvResponse.json();
+          console.log('CSV data for quick facts:', csvData);
+        }
+      } catch (error) {
+        console.log('Failed to fetch CSV data for quick facts:', error);
+      }
+      
       const response = await fetch('http://localhost:5001/api/chat', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
         },
         body: JSON.stringify({
-          message: `Generate exactly 3 quick facts about the ${selectedPath.title} career path. Each fact should be one line maximum with a simple one-word heading followed by a colon. Format: "**Heading**: Brief fact". Focus specifically on the ${selectedPath.title} career goal - include key skills, important subjects, and career opportunities directly related to ${selectedPath.title}.`,
+          message: `Generate exactly 3 quick facts about the ${selectedPath.title} career path.  
+Each fact must be one line only, with a clear, meaningful one-word heading followed by a short explanation.
+
+The facts should focus on:
+- How this career opens future opportunities
+- What advanced paths or roles it can lead to
+- What long-term skills or knowledge the student gains from this path
+
+Use only the provided career data.  
+Keep it informative, future-oriented, and directly related to the ${selectedPath.title} career.`,
           careerPath: selectedPath,
+          csvData: csvData, // Send real CSV data to AI
           maxTokens: 100,
           model: selectedModel.type === 'online' ? `openrouter:${selectedModel.id}` : selectedModel.id
         })
@@ -562,7 +593,7 @@ Describe this career step: "${node.title}" for becoming a ${selectedPath.title}.
                         <span className="text-xs font-medium text-green-700">AI Quick Facts</span>
                       </div>
                       <button
-                        onClick={() => fetchQuickFacts()}
+                        onClick={() => generateQuickFacts()}
                         disabled={isLoadingFacts}
                         className="text-gray-500 hover:text-gray-700 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
                         title="Reload quick facts"
@@ -611,7 +642,7 @@ Describe this career step: "${node.title}" for becoming a ${selectedPath.title}.
                     </div>
                   ) : structuredData && Object.keys(structuredData).length > 0 ? (
                     <div className="space-y-6">
-                      {/* Handle CSV data structure from search_by_keyword */}
+                      {/* Handle CSV data structure from search_by_keyword_match */}
                       {Object.entries(structuredData).map(([category, values]) => {
                         // Skip if values is not an object or is empty
                         if (typeof values !== 'object' || values === null || Array.isArray(values)) return null;

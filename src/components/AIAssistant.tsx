@@ -74,6 +74,27 @@ How can I assist you today?`,
       const modelToSend = selectedModel?.type === 'online' ? `openrouter:${selectedModel.id}` : selectedModel?.id || 'meta-llama-3-8b-instruct';
       console.log('Model being sent to backend:', modelToSend);
       
+      // First, fetch CSV data for the career path
+      let csvData = {};
+      try {
+        const csvResponse = await fetch('http://localhost:5001/api/skills', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify({
+            careerPath: careerPath
+          })
+        });
+        
+        if (csvResponse.ok) {
+          csvData = await csvResponse.json();
+          console.log('CSV data fetched:', csvData);
+        }
+      } catch (error) {
+        console.log('Failed to fetch CSV data, proceeding without it:', error);
+      }
+      
       const response = await fetch('http://localhost:5001/api/chat', {
         method: 'POST',
         headers: {
@@ -82,6 +103,7 @@ How can I assist you today?`,
         body: JSON.stringify({
           message: inputMessage,
           careerPath: careerPath,
+          csvData: csvData, // 🎯 Send real CSV data to AI
           maxTokens: RESPONSE_CONFIG[responseLength].maxTokens,
           model: modelToSend
         })

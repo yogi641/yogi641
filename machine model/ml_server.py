@@ -32,68 +32,48 @@ def row_to_text(row):
         if pd.notna(val)
     )
 
-def search_by_keyword(keyword, csv_name=None):
-    """
-    Search by keyword function for CSV fetching
-    Args:
-        keyword: Search term
-        csv_name: Optional specific CSV to search (education, skills, jobs, exams, business, additional)
-    Returns:
-        Dictionary with keyword matches from CSV formatted as separate sections
-    """
+import re
+
+def search_by_keyword_match(keyword):
     keyword = keyword.lower()
     results = {}
-    
-    # If specific CSV requested, search only that one
-    if csv_name and csv_name in sources:
-        df = sources[csv_name]
-        if not df.empty:
-            matches = df[df["text"].str.contains(keyword, na=False, case=False)]
-            if not matches.empty:
-                # Format as separate sections for each column
-                formatted_results = {}
-                for _, row in matches.iterrows():
-                    for col, val in row.items():
-                        if col not in ['ID', 'text'] and pd.notna(val):
-                            if col not in formatted_results:
-                                formatted_results[col] = []
-                            if val not in formatted_results[col]:
-                                formatted_results[col].append(str(val))
-                results[csv_name] = formatted_results
-        return {"csv_name": csv_name, "keyword": keyword, "results": results}
-    
-    # Search all CSVs
+
+    # regex for exact word match (case-insensitive)
+    pattern = re.compile(rf"\b{re.escape(keyword)}\b", re.IGNORECASE)
+
     for name, df in sources.items():
-        if df.empty:
-            continue
-            
-        matches = df[df["text"].str.contains(keyword, na=False, case=False)]
+        matches = df[
+            df.apply(
+                lambda row: any(
+                    pattern.search(str(value)) for value in row
+                ),
+                axis=1
+            )
+        ]
+
         if not matches.empty:
-            # Format as separate sections for each column
-            formatted_results = {}
-            for _, row in matches.iterrows():
-                for col, val in row.items():
-                    if col not in ['ID', 'text'] and pd.notna(val):
-                        if col not in formatted_results:
-                            formatted_results[col] = []
-                        if val not in formatted_results[col]:
-                            formatted_results[col].append(str(val))
-            results[name] = formatted_results
-    
-    return {
-        "keyword": keyword,
-        "total_matches": sum(len(matches) for matches in results.values()),
-        "csv_results": results
-    }
+            clean_df = matches.copy()
+
+            # remove unwanted columns
+            for col in ["ID", "text"]:
+                if col in clean_df.columns:
+                    clean_df.drop(columns=col, inplace=True)
+
+            results[name] = {
+                col: clean_df[col].tolist()
+                for col in clean_df.columns
+            }
+
+    return results
 
 def recommend_clean(input_text, top_k=5):
-    """Simple recommendation using search_by_keyword only"""
-    # Use search_by_keyword for all CSVs
-    result = search_by_keyword(input_text)
+    """Simple recommendation using search_by_keyword_match only"""
+    # Use search_by_keyword_match for all CSVs
+    result = search_by_keyword_match(input_text)
     
-    if result.get('total_matches', 0) > 0:
+    if result and len(result) > 0:
         return {
-            "mode": "search_by_keyword",
+            "mode": "search_by_keyword_match",
             "input": input_text,
             "data": result
         }
@@ -167,17 +147,16 @@ def exact_match_endpoint():
     try:
         data = request.get_json()
         keyword = data.get('keyword', '')
-        csv_name = data.get('csv_name', None)  # Optional specific CSV
         
         if not keyword:
             return jsonify({"error": "Keyword is required"}), 400
         
-        print(f"Keyword search for: {keyword} in CSV: {csv_name or 'all'}")
+        print(f"Keyword search for: {keyword}")
         
-        # Use search_by_keyword function
-        result = search_by_keyword(keyword, csv_name)
+        # Use search_by_keyword_match function
+        result = search_by_keyword_match(keyword)
         
-        print(f"Found {result.get('total_matches', 0)} matches")
+        print(f"Found {len(result)} matches")
         
         return jsonify(result)
         
@@ -187,7 +166,7 @@ def exact_match_endpoint():
 
 @app.route('/api/recommend', methods=['POST'])
 def recommend():
-    """Main recommendation endpoint using search_by_keyword only"""
+    """Main recommendation endpoint using search_by_keyword_match only"""
     try:
         data = request.get_json()
         career_path = data.get('careerPath', {})
@@ -198,7 +177,7 @@ def recommend():
         
         print(f"Getting recommendations for: {query}")
         
-        # Get recommendations using recommend_clean (search_by_keyword only)
+        # Get recommendations using recommend_clean (search_by_keyword_match only)
         result = recommend_clean(query, top_k=7)
         
         print(f"Found structured data: {result}")
@@ -217,4 +196,4 @@ def health():
 if __name__ == '__main__':
     print("Starting Python ML Server...")
     initialize_model()
-    app.run(host='localhost', port=5001, debug=True)
+    app.run(host='localhost', port=8000, debug=True)

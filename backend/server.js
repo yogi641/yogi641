@@ -29,7 +29,7 @@ try {
 // LM Studio API endpoint
 app.post('/api/chat', async (req, res) => {
     try {
-        const { message, careerPath, maxTokens, model } = req.body;
+        const { message, careerPath, maxTokens, model, csvData } = req.body;
 
         if (!message) {
             return res.status(400).json({ error: 'Message is required' });
@@ -42,6 +42,7 @@ app.post('/api/chat', async (req, res) => {
 
         console.log('Making AI request for:', careerPath.title);
         console.log('Message:', message);
+        console.log('CSV Data:', csvData ? 'Received' : 'Not received');
         console.log('Model:', model || 'meta-llama-3-8b-instruct');
         console.log('MaxTokens:', maxTokens || 500);
 
@@ -127,13 +128,28 @@ Use markdown formatting for better readability:
 
         // Add career context as separate message if using custom prompt
         if (customSystemPrompt) {
+            // Format CSV data for AI
+            let csvContext = "";
+            if (csvData && Object.keys(csvData).length > 0) {
+                csvContext = "\n\nREAL CAREER DATA FROM DATABASE:\n";
+                for (const [category, data] of Object.entries(csvData)) {
+                    csvContext += `\n${category.toUpperCase()}:\n`;
+                    for (const [key, values] of Object.entries(data)) {
+                        if (Array.isArray(values)) {
+                            csvContext += `- ${key}: ${values.join(", ")}\n`;
+                        }
+                    }
+                }
+                csvContext += "\nIMPORTANT: Use this real data above instead of generic information. Be specific and accurate based on the actual data provided.";
+            }
+
             messages.push({
                 role: "system",
                 content: `STUDENT CAREER INFORMATION:
 - Selected Career: ${careerPath.title}
 - Description: ${careerPath.description || 'No description available'}
 - Education Level: ${careerPath.educationLevel || 'Not specified'}
-- Prerequisites: ${careerPath.prerequisites || 'Not specified'}
+- Prerequisites: ${careerPath.prerequisites || 'Not specified'}${csvContext}
 
 The student has chosen "${careerPath.title}" as their career path. Reference this when responding.
 
@@ -245,7 +261,7 @@ app.post('/api/skills', async (req, res) => {
         console.log('Getting CSV data for career path:', careerPath.title);
 
         // Call Python ML server
-        const response = await axios.post('http://localhost:8000/search_by_keyword', {
+        const response = await axios.post('http://localhost:8000/api/exact_match', {
             keyword: careerPath.title
         }, {
             timeout: 10000,
