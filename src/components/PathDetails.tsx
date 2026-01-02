@@ -175,13 +175,13 @@ export function PathDetails() {
   const fetchQuickFacts = async () => {
     setIsLoadingFacts(true);
     try {
-      const response = await fetch('http://localhost:5000/api/chat', {
+      const response = await fetch('http://localhost:5001/api/chat', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
         },
         body: JSON.stringify({
-          message: `Generate 3-5 quick facts about the ${selectedPath.title} career path. Each fact should be one line maximum with a simple one-word heading followed by a colon. Format: "**Heading**: Brief fact". Focus on skills, subjects, and career options specific to ${selectedPath.title} career path.`,
+          message: `Generate exactly 3 quick facts about the ${selectedPath.title} career path. Each fact should be one line maximum with a simple one-word heading followed by a colon. Format: "**Heading**: Brief fact". Focus specifically on the ${selectedPath.title} career goal - include key skills, important subjects, and career opportunities directly related to ${selectedPath.title}.`,
           careerPath: selectedPath,
           maxTokens: 100,
           model: selectedModel.type === 'online' ? `openrouter:${selectedModel.id}` : selectedModel.id
@@ -215,7 +215,7 @@ export function PathDetails() {
     const fetchStructuredData = async () => {
       setIsLoadingData(true);
       try {
-        const response = await fetch('http://localhost:5000/api/skills', {
+        const response = await fetch('http://localhost:5001/api/skills', {
           method: 'POST',
           headers: {
             'Content-Type': 'application/json',
@@ -230,6 +230,7 @@ export function PathDetails() {
         }
 
         const data = await response.json();
+        console.log('Frontend received structured data:', data);
         setStructuredData(data);
       } catch (error) {
         console.error('Error fetching structured data:', error);
@@ -256,17 +257,36 @@ export function PathDetails() {
     const node = selectedPath.roadmap.find(n => n.id === nodeId);
     if (!node) return;
     
+    // Get roadmap context
+    const nodeIndex = selectedPath.roadmap.findIndex(n => n.id === nodeId);
+    const previousNodes = selectedPath.roadmap.slice(0, nodeIndex);
+    const nextNodes = selectedPath.roadmap.slice(nodeIndex + 1);
+    const currentNode = selectedPath.roadmap[nodeIndex];
+    
+    // Build context string
+    const roadmapContext = `
+Career Journey for ${selectedPath.title}:
+${previousNodes.length > 0 ? `Previous Steps: ${previousNodes.map(n => n.title).join(' → ')} → ` : ''}**Current Step: ${currentNode.title}**${nextNodes.length > 0 ? ` → Next Steps: ${nextNodes.map(n => n.title).join(' → ')}` : ''}
+
+Position in Journey: Step ${nodeIndex + 1} of ${selectedPath.roadmap.length}
+${nodeIndex === 0 ? 'This is the starting point of your career journey.' : nodeIndex === selectedPath.roadmap.length - 1 ? 'This is the final step toward your career goal.' : `This is an intermediate step in your career progression.`}
+`;
+    
     // Use LM Studio for unlimited AI responses
     try {
-      const response = await fetch('http://localhost:5000/api/chat', {
+      const response = await fetch('http://localhost:5001/api/chat', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
         },
         body: JSON.stringify({
           message: descriptionLength === "short" 
-            ? `Describe this career step: "${node.title}" for becoming a ${selectedPath.title}. Write 1-2 medium-sized paragraphs only. Do NOT use any headings, steps, bullet points, or numbered lists. Just provide a simple, continuous paragraph description.`
-            : `Describe this career step: "${node.title}" for becoming a ${selectedPath.title}. Use markdown formatting with **bold headings** for key terms. Structure your response with clear headings like "**Step X**: Description, "**Skills Required**: List of skills, "**Career Impact**: How this step helps. Use bullet points for lists. Provide detailed, structured information.`,
+            ? `${roadmapContext}
+
+Describe this career step: "${node.title}" for becoming a ${selectedPath.title}. Write 1-2 medium-sized paragraphs only. Do NOT use any headings, steps, bullet points, or numbered lists. Just provide a simple, continuous paragraph description.`
+            : `${roadmapContext}
+
+Describe this career step: "${node.title}" for becoming a ${selectedPath.title}. Use markdown formatting with **bold headings** for key terms. Structure your response with clear headings like "**Step Position**: Where you are in the journey", "**Context**: How this step fits with previous/next steps", "**Skills Required**: List of skills", "**Career Impact**: How this step helps. Use bullet points with proper formatting: • Point text (no extra line breaks). Provide detailed, structured information.`,
           careerPath: selectedPath,
           maxTokens: DESCRIPTION_CONFIG[descriptionLength].maxTokens,
           model: selectedModel.type === 'online' ? `openrouter:${selectedModel.id}` : selectedModel.id
@@ -460,10 +480,12 @@ export function PathDetails() {
                             </div>
                             <div className="whitespace-pre-wrap text-gray-800" dangerouslySetInnerHTML={{ 
                               __html: aiDescription
-                                .replace(/(?<!\w)\*(\w[^*]+)\*(?!\w)/g, '<br><strong>$1</strong>')
-                                .replace(/\*\*([^*]+)\*\*/g, '<br><strong>$1</strong>')
-                                .replace(/\s*\*/g, '')
-                                .replace(/\*\s*/g, '')
+                                .replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>')
+                                .replace(/^•\s*(.+)$/gm, '<div class="ml-4">• $1</div>')
+                                .replace(/^\*\s*(.+)$/gm, '<div class="ml-4">• $1</div>')
+                                .replace(/^\d+\.\s*(.+)$/gm, '<div class="ml-4">$1</div>')
+                                .replace(/\n\n/g, '</p><p class="mt-2">')
+                                .replace(/\n/g, '<br>')
                             }}></div>
                           </div>
                         ) : (
@@ -587,67 +609,35 @@ export function PathDetails() {
                       <div className="w-4 h-4 border-2 border-gray-300 border-t-transparent rounded-full animate-spin"></div>
                       <span>Loading career information...</span>
                     </div>
-                  ) : structuredData && structuredData.data ? (
+                  ) : structuredData && Object.keys(structuredData).length > 0 ? (
                     <div className="space-y-6">
-                      {/* Handle new search_by_keyword structure with formatted sections */}
-                      {structuredData.data.csv_results ? (
-                        Object.entries(structuredData.data.csv_results).map(([category, sections], categoryIndex) => (
-                          <div key={category} className="m-0">
-                            <h4 className="text-[14px] font-bold text-gray-900 uppercase">
-                              <b>{category.replace(/_/g, ' ')}</b>
+                      {/* Handle CSV data structure from search_by_keyword */}
+                      {Object.entries(structuredData).map(([category, values]) => {
+                        // Skip if values is not an object or is empty
+                        if (typeof values !== 'object' || values === null || Array.isArray(values)) return null;
+                        
+                        return Object.entries(values).map(([subCategory, subValues]) => (
+                          <div key={`${category}-${subCategory}`} className="m-0">
+                            <h4 className="text-[13px] text-gray-700 uppercase font-normal">
+                              <strong>{subCategory.replace(/_/g, ' ')}</strong>
                             </h4>
                             <div className="space-y-4 mb-3">
-                              {Object.entries(sections as Record<string, string[]>).map(([sectionTitle, values]) => (
-                                <div key={sectionTitle} className="bg-gray-50 rounded-lg p-0 ">
-                                  <h5 className="text-[13px] font-semibold text-gray-800 mb-2 capitalize">
-                                    {sectionTitle}
-                                  </h5>
-                                  <div className="flex flex-wrap gap-2">
-                                    {Array.isArray(values) && values.map((value: string, index: number) => (
-                                      <span
-                                        key={index}
-                                        className="px-3 py-1.5 bg-blue-100 text-blue-700 text-[11px] rounded-full"
-                                      >
-                                        {value}
-                                      </span>
-                                    ))}
-                                  </div>
+                              <div className="bg-gray-50 rounded-lg p-3">
+                                <div className="flex flex-wrap gap-2">
+                                  {(Array.isArray(subValues) ? subValues : [subValues]).map((value: string, index: number) => (
+                                    <span
+                                      key={index}
+                                      className="px-3 py-1.5 bg-blue-100 text-blue-700 text-[11px] rounded-full"
+                                    >
+                                      {value}
+                                    </span>
+                                  ))}
                                 </div>
-                              ))}
-                            </div>
-                            {/* Add divider between main categories (but not after last one) */}
-                            {categoryIndex < Object.keys(structuredData.data.csv_results).length - 1 && (
-                              <div className="border-t border-gray-200 my-6"></div>
-                            )}
-                          </div>
-                        ))
-                      ) : (
-                        /* Handle old structure for fallback */
-                        Object.entries(structuredData.data).map(([category, values]) => {
-                          // Skip internal fields
-                          if (category === 'ID' || category === 'text' || category === 'keyword' || category === 'total_matches' || category === 'csv_results') return null;
-                          
-                          const valueArray = Array.isArray(values) ? values : [values];
-                          
-                          return (
-                            <div key={category} className="bg-gray-50 rounded-lg p-3">
-                              <h5 className="text-[12px] font-semibold text-gray-800 mb-2 capitalize">
-                                {category.replace(/_/g, ' ')}
-                              </h5>
-                              <div className="flex flex-wrap gap-2">
-                                {valueArray.map((value: string, index: number) => (
-                                  <span
-                                    key={index}
-                                    className="px-3 py-1.5 bg-blue-100 text-blue-700 text-[11px] rounded-full"
-                                  >
-                                    {value}
-                                  </span>
-                                ))}
                               </div>
                             </div>
-                          );
-                        })
-                      )}
+                          </div>
+                        ));
+                      })}
                     </div>
                   ) : (
                     <div className="text-sm text-gray-600">

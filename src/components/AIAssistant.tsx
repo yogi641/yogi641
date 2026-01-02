@@ -74,7 +74,7 @@ How can I assist you today?`,
       const modelToSend = selectedModel?.type === 'online' ? `openrouter:${selectedModel.id}` : selectedModel?.id || 'meta-llama-3-8b-instruct';
       console.log('Model being sent to backend:', modelToSend);
       
-      const response = await fetch('http://localhost:5000/api/chat', {
+      const response = await fetch('http://localhost:5001/api/chat', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',

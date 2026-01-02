@@ -6,11 +6,25 @@ const path = require('path');
 require('dotenv').config();
 
 const app = express();
-const PORT = process.env.PORT || 5000;
+const PORT = process.env.PORT || 5001;
 
 // Middleware
 app.use(cors());
 app.use(express.json());
+
+// Load custom system prompt from file
+let customSystemPrompt = '';
+try {
+    const promptPath = path.join(__dirname, '..', 'prompt.txt');
+    if (fs.existsSync(promptPath)) {
+        customSystemPrompt = fs.readFileSync(promptPath, 'utf8').trim();
+        console.log('Custom system prompt loaded from prompt.txt');
+    } else {
+        console.log('prompt.txt not found, using default system prompts');
+    }
+} catch (error) {
+    console.log('Error loading prompt.txt:', error.message);
+}
 
 // LM Studio API endpoint
 app.post('/api/chat', async (req, res) => {
@@ -42,29 +56,60 @@ app.post('/api/chat', async (req, res) => {
         const isSimpleRequest = message.includes('quick facts') ||
             message.includes('Describe this career step');
 
-        // System Context - let LM Studio handle Indian education system via its system prompt
-        const systemContext = isSimpleRequest
-            ? `You are a helpful career counselor. The student has chosen ${careerPath.title}. Please use your system prompt to provide accurate information about this career path according to the Indian education system context.
+        // Check if user is greeting (simple greetings only)
+        const isGreeting = /^(hi|hello|hey)$/i.test(message.trim().toLowerCase());
+
+        // Check if user is asking about career specifically
+        const isCareerQuestion = /(career|job|profession|work|employment|skills|education|study|course|salary|future|path|goal|become)/i.test(message) ||
+            message.includes(careerPath.title.toLowerCase());
+
+        // System Context - use custom system prompt if loaded, otherwise use default
+        const systemContext = customSystemPrompt
+            ? customSystemPrompt
+            : isGreeting
+                ? `You are a friendly career counselor. The student has chosen ${careerPath.title}. 
+
+RESPONSE RULES:
+- Respond warmly to their greeting
+- Ask them what they'd like to know about their chosen goal (${careerPath.title})
+- OR suggest telling them about the skills needed for ${careerPath.title}
+- Keep it conversational and engaging
 
 RESPONSE LENGTH RULES:
-${responseLength === "short" ? "Give 3-4 complete sentences only. Be concise but complete." :
-                responseLength === "medium" ? "Give 6-8 clear sentences with good explanation." :
-                    "Give a detailed explanation with examples and depth."}
+${responseLength === "short" ? "Give 1-2 sentences only. Be concise but friendly." :
+                    responseLength === "medium" ? "Give 3-4 sentences with good engagement." :
+                        "Give 4-5 sentences with warm welcome and detailed questions."}
 
 Always complete your answer. Never cut off mid-sentence.
 Respond in plain text, no JSON.`
-            : `You are an expert career counselor. The student has chosen ${careerPath.title}. Please use your system prompt to provide accurate information about this career path according to the Indian education system context.
+                : isSimpleRequest
+                    ? `You are a helpful career counselor. The student has chosen ${careerPath.title}. Please use your system prompt to provide accurate information about this career path according to the Indian education system context.
 
-CAREER GUIDANCE RULES:
-- Provide accurate, relevant information about ${careerPath.title}
-- Use your system prompt to interpret educational streams correctly (MPC, BiPC, etc.)
-- Focus on practical advice, skills needed, education requirements, and career prospects
-- Follow Indian education system context as defined in your system prompt
+${!isCareerQuestion ? "IMPORTANT: The user is NOT asking about career specifically. Give a normal, helpful reply without mentioning career details unless they explicitly ask about it." : "Focus on providing career-related information."}
 
 RESPONSE LENGTH RULES:
-${responseLength === "short" ? "Give 3-4 complete sentences only. Be concise but complete." :
-                responseLength === "medium" ? "Give 6-8 clear sentences with good explanation." :
-                    "Give a detailed explanation with examples and depth."}
+${responseLength === "short" ? "Give 1 paragraph only for career topics, or 1 line for casual talk." :
+                        responseLength === "medium" ? "Give clear bullet points or numbered lists for career topics, or 2-3 lines for casual talk." :
+                            "Give 4-5 detailed paragraphs for career topics, or a detailed conversational reply for casual talk."}
+
+Always complete your answer. Never cut off mid-sentence.
+Respond in plain text, no JSON.`
+                    : `You are an expert career counselor. The student has chosen ${careerPath.title}. Please use your system prompt to provide accurate information about this career path according to the Indian education system context.
+
+${!isCareerQuestion ? "IMPORTANT: The user is NOT asking about career specifically. Give a normal, helpful reply without mentioning career details unless they explicitly ask about it." : "Focus on providing career-related information."}
+
+CAREER GUIDANCE RULES:
+${isCareerQuestion ? `- Provide accurate, relevant information about ${careerPath.title}
+- Use your system prompt to interpret educational streams correctly (MPC, BiPC, etc.)
+- Focus on practical advice, skills needed, education requirements, and career prospects
+- Follow Indian education system context as defined in your system prompt` : `- Give a normal, conversational reply
+- Do not force career advice unless specifically asked
+- Be helpful and friendly`}
+
+RESPONSE LENGTH RULES:
+${responseLength === "short" ? "Give 1 paragraph only for career topics, or 1 line for casual talk." :
+                        responseLength === "medium" ? "Give clear bullet points or numbered lists for career topics, or 2-3 lines for casual talk." :
+                            "Give 4-5 detailed paragraphs for career topics, or a detailed conversational reply for casual talk."}
 
 Always complete your answer. Never cut off mid-sentence.
 
@@ -75,8 +120,36 @@ Use markdown formatting for better readability:
 - Use numbered lists (1., 2., 3.) for sequences
 - Keep paragraphs short and clear`;
 
-        // Set consistent high token limit to allow complete responses
-        const autoMaxTokens = 500;
+        // Build messages array
+        const messages = [
+            { role: "system", content: systemContext }
+        ];
+
+        // Add career context as separate message if using custom prompt
+        if (customSystemPrompt) {
+            messages.push({
+                role: "system",
+                content: `STUDENT CAREER INFORMATION:
+- Selected Career: ${careerPath.title}
+- Description: ${careerPath.description || 'No description available'}
+- Education Level: ${careerPath.educationLevel || 'Not specified'}
+- Prerequisites: ${careerPath.prerequisites || 'Not specified'}
+
+The student has chosen "${careerPath.title}" as their career path. Reference this when responding.
+
+RESPONSE LENGTH REQUIREMENT: ${responseLength === "short" ? "MUST be exactly 1 sentence only. No paragraphs, no bullet points, just one direct sentence answer." : responseLength === "medium" ? "MUST be 2-3 sentences for casual talk, bullet points for career topics. Moderate length." : "MUST be 4-5 detailed paragraphs for career topics, detailed conversational reply for casual talk. Long form."}
+
+IMPORTANT: Strictly follow the response length requirement above regardless of other instructions.`
+            });
+        }
+
+        messages.push({ role: "user", content: message });
+
+        // Debug: Log the messages being sent
+        console.log('Messages being sent to AI:', JSON.stringify(messages, null, 2));
+
+        // Set token limit based on user's selection
+        const autoMaxTokens = maxTokens || 500;
 
         let response;
         let aiResponse;
@@ -86,10 +159,7 @@ Use markdown formatting for better readability:
             try {
                 const openRouterResponse = await axios.post('https://openrouter.ai/api/v1/chat/completions', {
                     model: selectedModel.replace('openrouter:', ''),
-                    messages: [
-                        { role: "system", content: systemContext },
-                        { role: "user", content: message }
-                    ],
+                    messages: messages,
                     max_tokens: autoMaxTokens,
                     temperature: 0.4
                 }, {
@@ -116,10 +186,7 @@ Use markdown formatting for better readability:
             try {
                 const lmStudioResponse = await axios.post('http://localhost:1234/v1/chat/completions', {
                     model: selectedModel,
-                    messages: [
-                        { role: "system", content: systemContext },
-                        { role: "user", content: message }
-                    ],
+                    messages: messages,
                     max_tokens: autoMaxTokens,
                     temperature: 0.4
                 }, {
@@ -166,7 +233,7 @@ Use markdown formatting for better readability:
     }
 });
 
-// Skills recommendation endpoint - now calls Python ML server
+// Skills recommendation endpoint - call Python ML server
 app.post('/api/skills', async (req, res) => {
     try {
         const { careerPath } = req.body;
@@ -175,40 +242,22 @@ app.post('/api/skills', async (req, res) => {
             return res.status(400).json({ error: 'Career path is required' });
         }
 
-        console.log('Getting structured data for career path:', careerPath.title);
+        console.log('Getting CSV data for career path:', careerPath.title);
 
         // Call Python ML server
-        const response = await axios.post('http://localhost:5001/api/recommend', {
-            careerPath: careerPath
+        const response = await axios.post('http://localhost:8000/search_by_keyword', {
+            keyword: careerPath.title
         }, {
-            timeout: 10000 // 10 second timeout
+            timeout: 10000,
+            headers: { 'Content-Type': 'application/json' }
         });
 
-        if (!response.data) {
-            throw new Error('No response from ML server');
-        }
-
-        console.log('Found structured data from Python ML:', response.data);
-
+        console.log('Python server response:', response.data);
         res.json(response.data);
 
     } catch (error) {
-        console.error('Error getting data from Python ML:', error.message);
-
-        // Check if Python server is not running
-        if (error.code === 'ECONNREFUSED') {
-            console.log('Python ML server not running, using fallback data');
-            res.json({
-                mode: 'fallback',
-                data: {
-                    'Skill': ['Computer Basics', 'Web Design', 'Programming'],
-                    'Education': ['Computer Science'],
-                    'Subjects': ['Mathematics', 'Programming']
-                }
-            });
-        } else {
-            res.status(500).json({ error: 'Failed to get data from ML server' });
-        }
+        console.error('Error calling Python server:', error.message);
+        res.status(500).json({ error: 'Failed to get career data' });
     }
 });
 
