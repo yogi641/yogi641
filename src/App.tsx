@@ -16,7 +16,7 @@ export default function App() {
           <Route path="/questions" element={<QuestionFlow />} />
           <Route path="/recommend" element={<RecommendedPaths />} />
           <Route path="/path" element={<PathDetails />} />
-          <Route path="/final" element={<FinalJourney />} />
+          <Route path="/final/:pathId?" element={<FinalJourney />} />
         </Routes>
       </AppProvider>
     </BrowserRouter>
