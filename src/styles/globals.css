@@ -129,6 +129,17 @@
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
   }
+
+  /* Green selection color for all text */
+  *::selection {
+    background-color: #4A9B8E;
+    color: white;
+  }
+
+  *::-moz-selection {
+    background-color: #4A9B8E;
+    color: white;
+  }
 }
 
 /**

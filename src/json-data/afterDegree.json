@@ -10,34 +10,60 @@
             {
               "title": "MSc",
               "options": [
-                { "title": "Mathematics" },
-                { "title": "Physics / Chemistry" },
-                { "title": "Computer Science" },
-                { "title": "Statistics" }
+                {
+                  "title": "Mathematics"
+                },
+                {
+                  "title": "Physics / Chemistry"
+                },
+                {
+                  "title": "Computer Science"
+                },
+                {
+                  "title": "Statistics"
+                }
               ]
             },
             {
               "title": "MCom",
               "options": [
-                { "title": "Accounting" },
-                { "title": "Finance" }
+                {
+                  "title": "Accounting"
+                },
+                {
+                  "title": "Finance"
+                }
               ]
             },
             {
               "title": "MA",
               "options": [
-                { "title": "Economics" },
-                { "title": "Political Science" },
-                { "title": "English" }
+                {
+                  "title": "Economics"
+                },
+                {
+                  "title": "Political Science"
+                },
+                {
+                  "title": "English"
+                }
               ]
             },
             {
               "title": "MBA",
               "options": [
-                { "title": "Finance" },
-                { "title": "HR" },
-                { "title": "Marketing" },
-                { "title": "Operations" }
+                {
+                  "title": "Finance"
+                },
+                {
+                  "title": "HR"
+                },
+                {
+                  "title": "Marketing"
+                },
+                {
+                  "title": "Operations"
+                }
               ]
             }
           ]
@@ -45,17 +71,29 @@
         {
           "title": "Professional Degrees",
           "options": [
-            { "title": "LLB (3-Year)" },
-            { "title": "B.Ed" },
-            { "title": "Library Science (BLib / MLib)" }
+            {
+              "title": "LLB (3-Year)"
+            },
+            {
+              "title": "B.Ed"
+            },
+            {
+              "title": "Library Science (BLib / MLib)"
+            }
           ]
         },
         {
           "title": "Research & Teaching",
           "options": [
-            { "title": "MPhil" },
-            { "title": "PhD" },
-            { "title": "NET / SET" }
+            {
+              "title": "MPhil"
+            },
+            {
+              "title": "PhD"
+            },
+            {
+              "title": "NET / SET"
+            }
           ]
         }
       ]
@@ -66,38 +104,157 @@
         {
           "title": "Government Jobs",
           "options": [
-            { "title": "UPSC (Civils)" },
+            {
+              "title": "UPSC (Civils)",
+              "options": [
+                {
+                  "title": "Preparation Path"
+                }
+              ]
+            },
             {
               "title": "APPSC Groups",
               "options": [
-                { "title": "Group-1" },
-                { "title": "Group-2" },
-                { "title": "Group-3" },
-                { "title": "Group-4" }
+                {
+                  "title": "Group-1",
+                  "options": [
+                    {
+                      "title": "Preparation Path"
+                    }
+                  ]
+                },
+                {
+                  "title": "Group-2",
+                  "options": [
+                    {
+                      "title": "Preparation Path"
+                    }
+                  ]
+                },
+                {
+                  "title": "Group-3",
+                  "options": [
+                    {
+                      "title": "Preparation Path"
+                    }
+                  ]
+                },
+                {
+                  "title": "Group-4",
+                  "options": [
+                    {
+                      "title": "Preparation Path"
+                    }
+                  ]
+                }
               ]
             },
-            { "title": "SSC CGL" },
+            {
+              "title": "SSC CGL",
+              "options": [
+                {
+                  "title": "Preparation Path"
+                }
+              ]
+            },
             {
               "title": "Banking",
               "options": [
-                { "title": "SBI PO / Clerk" },
-                { "title": "IBPS PO / Clerk" }
+                {
+                  "title": "SBI PO / Clerk",
+                  "options": [
+                    {
+                      "title": "Preparation Path"
+                    }
+                  ]
+                },
+                {
+                  "title": "IBPS PO / Clerk",
+                  "options": [
+                    {
+                      "title": "Preparation Path"
+                    }
+                  ]
+                }
               ]
             },
-            { "title": "Insurance (AAO / ADO)" },
-            { "title": "Police (SI)" },
-            { "title": "Teaching (TET / DSC)" }
+            {
+              "title": "Insurance (AAO / ADO)",
+              "options": [
+                {
+                  "title": "Preparation Path"
+                }
+              ]
+            },
+            {
+              "title": "Police (SI)",
+              "options": [
+                {
+                  "title": "Preparation Path"
+                }
+              ]
+            },
+            {
+              "title": "Teaching (TET / DSC)",
+              "options": [
+                {
+                  "title": "Preparation Path"
+                }
+              ]
+            }
           ]
         },
         {
           "title": "Private Jobs",
           "options": [
-            { "title": "Software (for BSc CS)" },
-            { "title": "Data Analyst (Entry level)" },
-            { "title": "Accountant" },
-            { "title": "HR Executive" },
-            { "title": "Business Analyst" },
-            { "title": "Content / Admin Roles" }
+            {
+              "title": "Software (for BSc CS)",
+              "options": [
+                {
+                  "title": "Entry Level Roles"
+                }
+              ]
+            },
+            {
+              "title": "Data Analyst (Entry level)",
+              "options": [
+                {
+                  "title": "Entry Level Roles"
+                }
+              ]
+            },
+            {
+              "title": "Accountant",
+              "options": [
+                {
+                  "title": "Entry Level Roles"
+                }
+              ]
+            },
+            {
+              "title": "HR Executive",
+              "options": [
+                {
+                  "title": "Entry Level Roles"
+                }
+              ]
+            },
+            {
+              "title": "Business Analyst",
+              "options": [
+                {
+                  "title": "Entry Level Roles"
+                }
+              ]
+            },
+            {
+              "title": "Content / Admin Roles",
+              "options": [
+                {
+                  "title": "Entry Level Roles"
+                }
+              ]
+            }
           ]
         }
       ]
@@ -108,25 +265,43 @@
         {
           "title": "Government",
           "options": [
-            { "title": "UPSC" },
-            { "title": "APPSC" },
-            { "title": "SSC CGL / CHSL" },
-            { "title": "Banking Exams" }
+            {
+              "title": "UPSC"
+            },
+            {
+              "title": "APPSC"
+            },
+            {
+              "title": "SSC CGL / CHSL"
+            },
+            {
+              "title": "Banking Exams"
+            }
           ]
         },
         {
           "title": "Teaching",
           "options": [
-            { "title": "NET" },
-            { "title": "SET" },
-            { "title": "DSC" }
+            {
+              "title": "NET"
+            },
+            {
+              "title": "SET"
+            },
+            {
+              "title": "DSC"
+            }
           ]
         },
         {
           "title": "Defence",
           "options": [
-            { "title": "CDS" },
-            { "title": "AFCAT" }
+            {
+              "title": "CDS"
+            },
+            {
+              "title": "AFCAT"
+            }
           ]
         }
       ]
@@ -137,26 +312,46 @@
         {
           "title": "IT & Data",
           "options": [
-            { "title": "Python / SQL" },
-            { "title": "Data Analytics" },
-            { "title": "Power BI / Excel" },
-            { "title": "Web Development" }
+            {
+              "title": "Python / SQL"
+            },
+            {
+              "title": "Data Analytics"
+            },
+            {
+              "title": "Power BI / Excel"
+            },
+            {
+              "title": "Web Development"
+            }
           ]
         },
         {
           "title": "Commerce & Finance",
           "options": [
-            { "title": "Tally + GST" },
-            { "title": "SAP (FICO / MM)" },
-            { "title": "Stock Market Courses" }
+            {
+              "title": "Tally + GST"
+            },
+            {
+              "title": "SAP (FICO / MM)"
+            },
+            {
+              "title": "Stock Market Courses"
+            }
           ]
         },
         {
           "title": "Creative & Media",
           "options": [
-            { "title": "Digital Marketing" },
-            { "title": "Graphic Design" },
-            { "title": "Video Editing" }
+            {
+              "title": "Digital Marketing"
+            },
+            {
+              "title": "Graphic Design"
+            },
+            {
+              "title": "Video Editing"
+            }
           ]
         }
       ]
@@ -164,29 +359,55 @@
     {
       "title": "Professional Courses",
       "options": [
-        { "title": "CA" },
-        { "title": "CS" },
-        { "title": "CMA" },
-        { "title": "Actuarial Science" }
+        {
+          "title": "CA"
+        },
+        {
+          "title": "CS"
+        },
+        {
+          "title": "CMA"
+        },
+        {
+          "title": "Actuarial Science"
+        }
       ]
     },
     {
       "title": "Business / Self-Employment",
       "options": [
-        { "title": "Startup" },
-        { "title": "Consultancy" },
-        { "title": "Coaching / Tuition" },
-        { "title": "Freelancing" },
-        { "title": "Content Creation" }
+        {
+          "title": "Startup"
+        },
+        {
+          "title": "Consultancy"
+        },
+        {
+          "title": "Coaching / Tuition"
+        },
+        {
+          "title": "Freelancing"
+        },
+        {
+          "title": "Content Creation"
+        }
       ]
     },
     {
       "title": "Alternative & Flexible Paths",
       "options": [
-        { "title": "Job + Competitive Prep" },
-        { "title": "Degree + Distance PG" },
-        { "title": "Skill Course + Job" },
-        { "title": "Family Business" }
+        {
+          "title": "Job + Competitive Prep"
+        },
+        {
+          "title": "Degree + Distance PG"
+        },
+        {
+          "title": "Skill Course + Job"
+        },
+        {
+          "title": "Family Business"
+        }
       ]
     }
   ]

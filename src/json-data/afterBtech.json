@@ -10,30 +10,59 @@
             {
               "title": "MTech / ME",
               "options": [
-                { "title": "CSE / AI / Data Science" },
-                { "title": "ECE" },
-                { "title": "EEE" },
-                { "title": "Mechanical" },
-                { "title": "Civil", "outcome": "Via GATE" }
+                {
+                  "title": "CSE / AI / Data Science"
+                },
+                {
+                  "title": "ECE"
+                },
+                {
+                  "title": "EEE"
+                },
+                {
+                  "title": "Mechanical"
+                },
+                {
+                  "title": "Civil",
+                  "outcome": "Via GATE"
+                }
               ]
             },
             {
               "title": "MBA",
               "options": [
-                { "title": "Finance" },
-                { "title": "HR" },
-                { "title": "Marketing" },
-                { "title": "Operations" },
-                { "title": "Business Analytics" }
+                {
+                  "title": "Finance"
+                },
+                {
+                  "title": "HR"
+                },
+                {
+                  "title": "Marketing"
+                },
+                {
+                  "title": "Operations"
+                },
+                {
+                  "title": "Business Analytics"
+                }
               ]
             },
             {
               "title": "MS (Abroad)",
               "options": [
-                { "title": "USA" },
-                { "title": "UK" },
-                { "title": "Canada" },
-                { "title": "Germany" }
+                {
+                  "title": "USA"
+                },
+                {
+                  "title": "UK"
+                },
+                {
+                  "title": "Canada"
+                },
+                {
+                  "title": "Germany"
+                }
               ]
             }
           ]
@@ -41,9 +70,16 @@
         {
           "title": "Research & Academia",
           "options": [
-            { "title": "PhD" },
-            { "title": "Research Assistant" },
-            { "title": "Teaching", "outcome": "After MTech / PhD" }
+            {
+              "title": "PhD"
+            },
+            {
+              "title": "Research Assistant"
+            },
+            {
+              "title": "Teaching",
+              "outcome": "After MTech / PhD"
+            }
           ]
         }
       ]
@@ -54,22 +90,27 @@
         {
           "title": "Private Sector Jobs",
           "options": [
-            { "title": "Software Engineer" },
-            { "title": "Web / App Developer" },
-            { "title": "Data Analyst / Engineer" },
-            { "title": "AI / ML Engineer" },
-            { "title": "QA / Testing Engineer" },
-            { "title": "DevOps / Cloud Engineer" },
             {
-              "title": "Core Engineer",
-              "options": [
-                { "title": "Mechanical" },
-                { "title": "Civil" },
-                { "title": "EEE" },
-                { "title": "ECE" }
-              ]
+              "title": "Software Engineer"
             },
-            { "title": "IT Support / Systems Engineer" }
+            {
+              "title": "Web / App Developer"
+            },
+            {
+              "title": "Data Analyst / Engineer"
+            },
+            {
+              "title": "AI / ML Engineer"
+            },
+            {
+              "title": "QA / Testing Engineer"
+            },
+            {
+              "title": "DevOps / Cloud Engineer"
+            },
+            {
+              "title": "IT Support / Systems Engineer"
+            }
           ]
         },
         {
@@ -79,17 +120,35 @@
               "title": "PSU Jobs",
               "outcome": "Via GATE",
               "options": [
-                { "title": "BHEL" },
-                { "title": "NTPC" },
-                { "title": "ONGC" },
-                { "title": "DRDO" }
+                {
+                  "title": "BHEL"
+                },
+                {
+                  "title": "NTPC"
+                },
+                {
+                  "title": "ONGC"
+                },
+                {
+                  "title": "DRDO"
+                }
               ]
             },
-            { "title": "SSC JE / CGL" },
-            { "title": "APPSC Group-1 / 2" },
-            { "title": "Engineering Services (ESE)" },
-            { "title": "Banking (PO)" },
-            { "title": "State Electricity Boards" }
+            {
+              "title": "SSC JE / CGL"
+            },
+            {
+              "title": "APPSC Group-1 / 2"
+            },
+            {
+              "title": "Engineering Services (ESE)"
+            },
+            {
+              "title": "Banking (PO)"
+            },
+            {
+              "title": "State Electricity Boards"
+            }
           ]
         }
       ]
@@ -100,24 +159,40 @@
         {
           "title": "Engineering",
           "options": [
-            { "title": "GATE" },
-            { "title": "ESE" },
-            { "title": "ISRO / BARC" }
+            {
+              "title": "GATE"
+            },
+            {
+              "title": "ESE"
+            },
+            {
+              "title": "ISRO / BARC"
+            }
           ]
         },
         {
           "title": "Civil Services",
           "options": [
-            { "title": "UPSC" },
-            { "title": "State PSC" }
+            {
+              "title": "UPSC"
+            },
+            {
+              "title": "State PSC"
+            }
           ]
         },
         {
           "title": "Defence",
           "options": [
-            { "title": "CDS" },
-            { "title": "AFCAT" },
-            { "title": "Technical Entry" }
+            {
+              "title": "CDS"
+            },
+            {
+              "title": "AFCAT"
+            },
+            {
+              "title": "Technical Entry"
+            }
           ]
         }
       ]
@@ -128,28 +203,52 @@
         {
           "title": "IT & Software",
           "options": [
-            { "title": "Full-Stack Development" },
-            { "title": "Data Science" },
-            { "title": "Cyber Security" },
-            { "title": "Cloud (AWS / Azure)" },
-            { "title": "Blockchain" }
+            {
+              "title": "Full-Stack Development"
+            },
+            {
+              "title": "Data Science"
+            },
+            {
+              "title": "Cyber Security"
+            },
+            {
+              "title": "Cloud (AWS / Azure)"
+            },
+            {
+              "title": "Blockchain"
+            }
           ]
         },
         {
           "title": "Core Engineering Skills",
           "options": [
-            { "title": "AutoCAD / Revit" },
-            { "title": "Embedded Systems" },
-            { "title": "PLC / SCADA" },
-            { "title": "Industrial Automation" }
+            {
+              "title": "AutoCAD / Revit"
+            },
+            {
+              "title": "Embedded Systems"
+            },
+            {
+              "title": "PLC / SCADA"
+            },
+            {
+              "title": "Industrial Automation"
+            }
           ]
         },
         {
           "title": "Management & Business",
           "options": [
-            { "title": "Product Management" },
-            { "title": "Business Analytics" },
-            { "title": "Project Management" }
+            {
+              "title": "Product Management"
+            },
+            {
+              "title": "Business Analytics"
+            },
+            {
+              "title": "Project Management"
+            }
           ]
         }
       ]
@@ -157,20 +256,38 @@
     {
       "title": "Business / Entrepreneurship",
       "options": [
-        { "title": "Startup" },
-        { "title": "SaaS / App Business" },
-        { "title": "Freelancing" },
-        { "title": "Consultancy" },
-        { "title": "Family Business Expansion" }
+        {
+          "title": "Startup"
+        },
+        {
+          "title": "SaaS / App Business"
+        },
+        {
+          "title": "Freelancing"
+        },
+        {
+          "title": "Consultancy"
+        },
+        {
+          "title": "Family Business Expansion"
+        }
       ]
     },
     {
       "title": "Alternative & Flexible Paths",
       "options": [
-        { "title": "Job + GATE / UPSC Prep" },
-        { "title": "Job + MBA (Later)" },
-        { "title": "Remote / Overseas Jobs" },
-        { "title": "Career Switch via Skills" }
+        {
+          "title": "Job + GATE / UPSC Prep"
+        },
+        {
+          "title": "Job + MBA (Later)"
+        },
+        {
+          "title": "Remote / Overseas Jobs"
+        },
+        {
+          "title": "Career Switch via Skills"
+        }
       ]
     }
   ]

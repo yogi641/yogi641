@@ -16,6 +16,9 @@ import afterDiploma from "../json-data/afterDiploma.json";
 import afterDegree from "../json-data/afterDegree.json";
 import afterBtech from "../json-data/afterBtech.json";
 import afterMBA from "../json-data/afterMBA.json";
+import "./LandingPage.css";
+import leafIcon from "./icons/leaf-icon.svg";
+import Title from "./icons/find-your-true-career-path.svg";
 
 export function LandingPage() {
   const navigate = useNavigate();
@@ -50,8 +53,8 @@ export function LandingPage() {
       <header className="bg-white border-b border-gray-200">
         <div className="max-w-7xl mx-auto px-6 py-4 flex items-center justify-between">
           <div className="flex items-center gap-2">
-            <TrendingUp className="w-5 h-5 text-[#4A9B8E]" />
-            <span className="font-semibold text-gray-900">MyCareerTree</span>
+            <img src={leafIcon} className="icon" />
+            <span className="font-semibold text-gray-900 header-left-text">MyCareerTree</span>
           </div>
           <button className="text-sm text-gray-600 hover:text-gray-900 flex items-center gap-1">
             <span>MyTree</span>
@@ -63,9 +66,10 @@ export function LandingPage() {
       <main className="max-w-4xl mx-auto px-6 py-20">
         <div className="text-center mb-16">
           <h1 className="text-5xl mb-4">
-            <span className="text-gray-900">Find Your True</span>
+            <img src={Title} className="title" />
+            {/* <span className="text-gray-900">Find Your True</span>
             <br />
-            <span className="text-[#4A9B8E]">Career Path</span>
+            <span className="text-[#4A9B8E]">Career Path</span> */}
           </h1>
           <p className="text-gray-500 text-sm">
             - free your mind and visualize your future -
@@ -74,7 +78,7 @@ export function LandingPage() {
 
         <div className="mb-12">
           <h2 className="text-center text-gray-900 mb-2">
-            Where have you <span className="font-semibold">COMPLETED</span> now?
+            What have you <span className="font-semibold">COMPLETED</span> now?
           </h2>
           <p className="text-center text-sm text-gray-500 mb-8">
             Select your current education status to begin
@@ -87,13 +91,13 @@ export function LandingPage() {
                 <button
                   key={option.id}
                   onClick={() => handleOptionClick(option.id as EducationLevel)}
-                  className={`bg-white border-2 rounded-2xl p-6 hover:border-[#4A9B8E] hover:shadow-lg transition-all duration-200 text-left group ${
+                  className={`landing-page-box bg-white border-2 rounded-2xl p-6 hover:border-[#4A9B8E] hover:shadow-lg transition-all duration-200 text-left group ${
                     selectedLevel === option.id
                       ? "border-[#4A9B8E] shadow-lg"
                       : "border-gray-200"
                   }`}
                 >
-                  <div className="flex items-start gap-4">
+                  <div className="flex items-start gap-4 landing-page-box-icon">
                     <div
                       className={`p-3 rounded-xl transition-colors ${
                         selectedLevel === option.id

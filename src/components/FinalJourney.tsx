@@ -243,132 +243,388 @@ Make it motivational and visionary. Focus on dreams, goals, and future success.`
         @media print {
           @page {
             size: A4;
-            margin: 10mm;
+            margin: 0mm;
+            size: 210mm 297mm;
           }
           
-          body {
+          * {
             -webkit-print-color-adjust: exact;
             print-color-adjust: exact;
-            font-size: 12px;
+          }
+          
+          html, body {
             margin: 0;
             padding: 0;
+            font-size: 10px;
+            line-height: 1.2;
+            width: 100%;
+            height: 100vh;
+            overflow: hidden;
           }
           
           .no-print {
             display: none !important;
+            visibility: hidden !important;
+            position: absolute !important;
+            left: -9999px !important;
+            top: -9999px !important;
           }
           
-          .print-header {
+          header {
             display: none !important;
+            visibility: hidden !important;
+            position: absolute !important;
+            left: -9999px !important;
+            top: -9999px !important;
+          }
+          
+          .min-h-screen {
+            min-height: 100vh !important;
+            margin: 0 !important;
+            padding: 0 !important;
+            height: 100vh !important;
+            overflow: hidden !important;
+          }
+          
+          .bg-\[F8F9FA\] {
+            background: white !important;
           }
           
           .section-card {
             background: white !important;
-            border: 1px solid #e0e0e0 !important;
+            border: none !important;
             page-break-inside: avoid;
-            margin-bottom: 15px !important;
-            padding: 12px !important;
+            margin-bottom: 8px !important;
+            padding: 8px !important;
+            box-shadow: none !important;
           }
           
           .step-card {
             background: #f8f9fa !important;
-            border: 1px solid #dee2e6 !important;
-            margin-bottom: 8px !important;
+            border: 1px solid #e0e0e0 !important;
+            margin-bottom: 6px !important;
             page-break-inside: avoid;
-            padding: 8px !important;
+            padding: 6px !important;
           }
           
           .career-overview {
             page-break-inside: avoid;
-            margin-bottom: 15px !important;
-            padding: 12px !important;
+            margin-bottom: 8px !important;
+            padding: 8px !important;
           }
           
           .outcome-section {
             page-break-inside: avoid;
-            margin-bottom: 15px !important;
-            padding: 12px !important;
-          }
-          
-          h1 {
-            font-size: 20px !important;
             margin-bottom: 8px !important;
+            padding: 8px !important;
           }
           
-          h2 {
-            font-size: 16px !important;
-            margin-bottom: 6px !important;
+          .max-w-4xl {
+            max-width: 100% !important;
+            padding: 10px 20px !important;
+            margin: 0 !important;
+            height: 100vh !important;
           }
           
-          h3 {
-            font-size: 14px !important;
-            margin-bottom: 4px !important;
+          .px-6 {
+            padding-left: 20px !important;
+            padding-right: 20px !important;
           }
           
-          p {
-            font-size: 11px !important;
-            margin-bottom: 4px !important;
-            line-height: 1.2 !important;
-          }
-          
-          .grid {
-            gap: 8px !important;
-          }
-          
-          .space-y-4 > * + * {
-            margin-top: 8px !important;
-          }
-          
-          .space-y-6 > * + * {
-            margin-top: 12px !important;
-          }
-          
-          .gap-6 {
-            gap: 12px !important;
+          .pb-16 {
+            padding-bottom: 10px !important;
           }
           
           .mb-8 {
-            margin-bottom: 12px !important;
-          }
-          
-          .mb-6 {
             margin-bottom: 8px !important;
           }
           
-          .mb-4 {
+          .mb-6 {
             margin-bottom: 6px !important;
           }
           
-          .mb-3 {
+          .mb-4 {
             margin-bottom: 4px !important;
           }
           
-          .mb-2 {
+          .mb-3 {
             margin-bottom: 3px !important;
           }
           
+          .mb-2 {
+            margin-bottom: 2px !important;
+          }
+          
           .p-8 {
-            padding: 12px !important;
+            padding: 8px !important;
+          }
+          
+          .gap-6 {
+            gap: 6px !important;
+          }
+          
+          .gap-4 {
+            gap: 4px !important;
+          }
+          
+          .space-y-4 > * + * {
+            margin-top: 4px !important;
+          }
+          
+          .space-y-6 > * + * {
+            margin-top: 6px !important;
+          }
+          
+          .grid {
+            gap: 6px !important;
+          }
+          
+          h1 {
+            font-size: 18px !important;
+            margin-bottom: 6px !important;
+            color: #1a1a1a !important;
+          }
+          
+          h2 {
+            font-size: 14px !important;
+            margin-bottom: 4px !important;
+            color: #1a1a1a !important;
+          }
+          
+          h3 {
+            font-size: 12px !important;
+            margin-bottom: 3px !important;
+            color: #1a1a1a !important;
+          }
+          
+          p {
+            font-size: 9px !important;
+            margin-bottom: 3px !important;
+            line-height: 1.2 !important;
+            color: #333 !important;
           }
           
           .text-3xl {
-            font-size: 20px !important;
+            font-size: 18px !important;
           }
           
           .text-xl {
-            font-size: 16px !important;
-          }
-          
-          .text-lg {
             font-size: 14px !important;
           }
           
+          .text-lg {
+            font-size: 12px !important;
+          }
+          
           .text-sm {
-            font-size: 10px !important;
+            font-size: 8px !important;
           }
           
           .text-xs {
-            font-size: 9px !important;
+            font-size: 7px !important;
+          }
+          
+          .rounded-2xl {
+            border-radius: 6px !important;
+          }
+          
+          .rounded-lg {
+            border-radius: 4px !important;
+          }
+          
+          .rounded-full {
+            border-radius: 10px !important;
+          }
+          
+          .border {
+            border: 1px solid #e0e0e0 !important;
+          }
+          
+          .border-gray-200 {
+            border-color: #e0e0e0 !important;
+          }
+          
+          .bg-white {
+            background: white !important;
+          }
+          
+          .bg-\[4A9B8E\] {
+            background: #4A9B8E !important;
+          }
+          
+          .bg-\[1F4A45\] {
+            background: #1F4A45 !important;
+          }
+          
+          .text-white {
+            color: white !important;
+          }
+          
+          .text-gray-900 {
+            color: #1a1a1a !important;
+          }
+          
+          .text-gray-700 {
+            color: #333 !important;
+          }
+          
+          .text-gray-600 {
+            color: #666 !important;
+          }
+          
+          .text-gray-500 {
+            color: #999 !important;
+          }
+          
+          .text-gray-100 {
+            color: #f0f0f0 !important;
+          }
+          
+          .bg-gradient-to-br {
+            background: linear-gradient(to bottom right, #1F4A45, #4A9B8E) !important;
+          }
+          
+          .flex {
+            display: flex !important;
+          }
+          
+          .grid {
+            display: grid !important;
+          }
+          
+          .grid-cols-1 {
+            grid-template-columns: repeat(1, 1fr) !important;
+          }
+          
+          .grid-cols-2 {
+            grid-template-columns: repeat(2, 1fr) !important;
+          }
+          
+          .grid-cols-3 {
+            grid-template-columns: repeat(3, 1fr) !important;
+          }
+          
+          .items-center {
+            align-items: center !important;
+          }
+          
+          .justify-center {
+            justify-content: center !important;
+          }
+          
+          .text-center {
+            text-align: center !important;
+          }
+          
+          .font-bold {
+            font-weight: bold !important;
+          }
+          
+          .font-semibold {
+            font-weight: 600 !important;
+          }
+          
+          .font-medium {
+            font-weight: 500 !important;
+          }
+          
+          .uppercase {
+            text-transform: uppercase !important;
+          }
+          
+          .tracking-wide {
+            letter-spacing: 0.05em !important;
+          }
+          
+          .leading-relaxed {
+            line-height: 1.3 !important;
+          }
+          
+          .w-10 {
+            width: 24px !important;
+          }
+          
+          .h-10 {
+            height: 24px !important;
+          }
+          
+          .flex-shrink-0 {
+            flex-shrink: 0 !important;
+          }
+          
+          .flex-1 {
+            flex: 1 !important;
+          }
+          
+          .gap-2 {
+            gap: 2px !important;
+          }
+          
+          .gap-3 {
+            gap: 3px !important;
+          }
+          
+          .px-3 {
+            padding-left: 3px !important;
+            padding-right: 3px !important;
+          }
+          
+          .py-1 {
+            padding-top: 1px !important;
+            padding-bottom: 1px !important;
+          }
+          
+          .py-2 {
+            padding-top: 2px !important;
+            padding-bottom: 2px !important;
+          }
+          
+          .bg-blue-100 {
+            background: #e3f2fd !important;
+          }
+          
+          .bg-green-100 {
+            background: #e8f5e8 !important;
+          }
+          
+          .text-blue-700 {
+            color: #1565c0 !important;
+          }
+          
+          .text-green-700 {
+            color: #2e7d32 !important;
+          }
+          
+          .bg-gray-100 {
+            background: #f5f5f5 !important;
+          }
+          
+          .border-l-4 {
+            border-left: 2px solid #4A9B8E !important;
+          }
+          
+          .pl-4 {
+            padding-left: 6px !important;
+          }
+          
+          .flex-wrap {
+            flex-wrap: wrap !important;
+          }
+          
+          .capitalize {
+            text-transform: capitalize !important;
+          }
+          
+          .border-gray-200 {
+            border-color: #e0e0e0 !important;
+          }
+          
+          @page :footer {
+            display: none;
+          }
+          
+          @page :header {
+            display: none;
           }
         }
         
@@ -402,21 +658,7 @@ Make it motivational and visionary. Focus on dreams, goals, and future success.`
           </button>
         </div>
 
-        {/* Print Header (only visible in PDF) */}
-        <div className="print-header max-w-4xl mx-auto">
-          <div className="flex items-center gap-3 mb-2">
-            <TrendingUp className="w-8 h-8 text-[#4A9B8E]" />
-            <h1 className="text-2xl font-bold text-gray-900">MyCareerTree - Career Path Summary</h1>
-          </div>
-          <p className="text-sm text-gray-600">
-            Generated on {new Date().toLocaleDateString("en-US", {
-              year: "numeric",
-              month: "long",
-              day: "numeric",
-            })}
-          </p>
-        </div>
-
+        
         {/* Action Buttons */}
         <div className="flex flex-col sm:flex-row gap-4 justify-center mb-8 no-print">
           <button
@@ -594,7 +836,7 @@ Make it motivational and visionary. Focus on dreams, goals, and future success.`
                 <h2 className="text-2xl font-bold mb-4">Final Outcome</h2>
                 <div className="mb-4">
                   <p className="text-lg font-medium mb-2">
-                    Career Goal Achieved: {currentPath.title}
+                    Career Goal Selected: {currentPath.title}
                   </p>
                   <p className="text-gray-100">
                     {enhancedData.finalOutcome}
@@ -602,22 +844,9 @@ Make it motivational and visionary. Focus on dreams, goals, and future success.`
                 </div>
               </div>
               </div>
-
-              {/* Footer */}
-              <div className="text-center text-sm text-gray-500 mt-8 no-print">
-                <p>Generated by MyCareerTree</p>
-                <p className="text-xs mt-2">
-                  Visit MyCareerTree for more career guidance and planning
-                </p>
-              </div>
             </>
           ) : null}
         </main>
-
-        {/* Footer */}
-        <footer className="text-center py-6 text-xs text-gray-400 no-print">
-          - developers -
-        </footer>
       </div>
     </>
   );
