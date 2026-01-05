@@ -19,11 +19,23 @@ type ResponseLength = "short" | "medium" | "long";
 
 const RESPONSE_CONFIG = {
   short: { maxTokens: 150, loadingText: "", label: "Short" },
-  medium: { maxTokens: 300, loadingText: "This may take a while...", label: "Medium" },
-  long: { maxTokens: 600, loadingText: "This may take a long while...", label: "Long" }
+  medium: {
+    maxTokens: 300,
+    loadingText: "This may take a while...",
+    label: "Medium",
+  },
+  long: {
+    maxTokens: 600,
+    loadingText: "This may take a long while...",
+    label: "Long",
+  },
 };
 
-export function AIAssistant({ careerPath, onClose, selectedModel }: AIAssistantProps) {
+export function AIAssistant({
+  careerPath,
+  onClose,
+  selectedModel,
+}: AIAssistantProps) {
   const [messages, setMessages] = useState<Message[]>([
     {
       id: "1",
@@ -45,7 +57,8 @@ How can I assist you today?`,
   ]);
   const [inputMessage, setInputMessage] = useState("");
   const [isTyping, setIsTyping] = useState(false);
-  const [responseLength, setResponseLength] = useState<ResponseLength>("medium");
+  const [responseLength, setResponseLength] =
+    useState<ResponseLength>("medium");
   const messagesEndRef = useRef<HTMLDivElement>(null);
 
   const scrollToBottom = () => {
@@ -70,98 +83,125 @@ How can I assist you today?`,
     setIsTyping(true);
 
     try {
-      console.log('Sending request with model:', selectedModel);
-      const modelToSend = selectedModel?.type === 'online' ? `openrouter:${selectedModel.id}` : selectedModel?.id || 'meta-llama-3-8b-instruct';
-      console.log('Model being sent to backend:', modelToSend);
-      
+      console.log("Sending request with model:", selectedModel);
+      const modelToSend =
+        selectedModel?.type === "online"
+          ? `openrouter:${selectedModel.id}`
+          : selectedModel?.id || "meta-llama-3-8b-instruct";
+      console.log("Model being sent to backend:", modelToSend);
+
       // First, fetch CSV data for the career path
       let csvData = {};
       try {
-        const csvResponse = await fetch('http://localhost:5001/api/skills', {
-          method: 'POST',
+        const csvResponse = await fetch("http://localhost:5001/api/skills", {
+          method: "POST",
           headers: {
-            'Content-Type': 'application/json',
+            "Content-Type": "application/json",
           },
           body: JSON.stringify({
-            careerPath: careerPath
-          })
+            careerPath: careerPath,
+          }),
         });
-        
+
         if (csvResponse.ok) {
           csvData = await csvResponse.json();
-          console.log('CSV data fetched:', csvData);
+          console.log("CSV data fetched:", csvData);
         }
       } catch (error) {
-        console.log('Failed to fetch CSV data, proceeding without it:', error);
+        console.log("Failed to fetch CSV data, proceeding without it:", error);
       }
-      
-      const response = await fetch('http://localhost:5001/api/chat', {
-        method: 'POST',
+
+      const response = await fetch("http://localhost:5001/api/chat", {
+        method: "POST",
         headers: {
-          'Content-Type': 'application/json',
+          "Content-Type": "application/json",
         },
         body: JSON.stringify({
           message: inputMessage,
           careerPath: careerPath,
           csvData: csvData, // 🎯 Send real CSV data to AI
           maxTokens: RESPONSE_CONFIG[responseLength].maxTokens,
-          model: modelToSend
-        })
+          model: modelToSend,
+        }),
       });
 
       if (!response.ok) {
         const errorData = await response.json().catch(() => ({}));
-        
+
         if (errorData.isLimitError) {
           const isSimpleRequest = inputMessage.length < 100;
           const systemContext = isSimpleRequest
-            ? `You are a helpful career counselor. The student has chosen ${careerPath.title}.
+            ? `You are a helpful career counselor. The student has chosen ${
+                careerPath.title
+              }.
 
 Previous conversation context:
-${messages.slice(1).map(msg => `${msg.role}: ${msg.content}`).join('\n')}
+${messages
+  .slice(1)
+  .map((msg) => `${msg.role}: ${msg.content}`)
+  .join("\n")}
 
 RESPONSE LENGTH RULES:
-${responseLength === "short" ? "Give 3-4 complete sentences only. Be concise but complete." :
-                responseLength === "medium" ? "Give 6-8 clear sentences with good explanation." :
-                    "Give a detailed explanation with examples and depth."}
+${
+  responseLength === "short"
+    ? "Give 3-4 complete sentences only. Be concise but complete."
+    : responseLength === "medium"
+    ? "Give 6-8 clear sentences with good explanation."
+    : "Give a detailed explanation with examples and depth."
+}
 
 Always complete your answer. Never cut off mid-sentence.
 Respond in plain text, no JSON.`
-            : `You are an expert career counselor. The student has chosen ${careerPath.title}.
+            : `You are an expert career counselor. The student has chosen ${
+                careerPath.title
+              }.
 
 Previous conversation context:
-${messages.slice(1).map(msg => `${msg.role}: ${msg.content}`).join('\n')}
+${messages
+  .slice(1)
+  .map((msg) => `${msg.role}: ${msg.content}`)
+  .join("\n")}
 
 CAREER GUIDANCE RULES:
 - Provide accurate, relevant information about ${careerPath.title}
-- If ${careerPath.title} is an educational stream (like MPC, BiPC, CEC, MEC, HEC), explain what it stands for and related career options
-- If ${careerPath.title} is a specific career (like Software Engineer, Doctor, Designer), provide details about that career path
+- If ${
+                careerPath.title
+              } is an educational stream (like MPC, BiPC, CEC, MEC, HEC), explain what it stands for and related career options
+- If ${
+                careerPath.title
+              } is a specific career (like Software Engineer, Doctor, Designer), provide details about that career path
 - Use appropriate educational context (Indian education system when applicable)
 - Focus on practical advice, skills needed, education requirements, and career prospects
 
 RESPONSE LENGTH RULES:
-${responseLength === "short" ? "Give 3-4 complete sentences only. Be concise but complete." :
-                responseLength === "medium" ? "Give 6-8 clear sentences with good explanation." :
-                    "Give a detailed explanation with examples and depth."}
+${
+  responseLength === "short"
+    ? "Give 3-4 complete sentences only. Be concise but complete."
+    : responseLength === "medium"
+    ? "Give 6-8 clear sentences with good explanation."
+    : "Give a detailed explanation with examples and depth."
+}
 
 Always complete your answer. Never cut off mid-sentence.
 
 IMPORTANT: Respond in plain text only. Do NOT use JSON format. Give a direct, conversational answer.`;
           const errorMessage: Message = {
             id: (Date.now() + 1).toString(),
-            role: 'assistant',
-            content: errorData.message || 'This model has reached its usage limit. Please try another model or switch to offline mode.',
-            structuredData: { systemContext }
+            role: "assistant",
+            content:
+              errorData.message ||
+              "This model has reached its usage limit. Please try another model or switch to offline mode.",
+            structuredData: { systemContext },
           };
           setMessages((prev) => [...prev, errorMessage]);
           return;
         }
-        
-        throw new Error('Failed to get AI response');
+
+        throw new Error("Failed to get AI response");
       }
 
       const data = await response.json();
-      
+
       // Try to parse as JSON schema response
       let structuredData = null;
       let displayContent = data.response;
@@ -179,18 +219,19 @@ IMPORTANT: Respond in plain text only. Do NOT use JSON format. Give a direct, co
 
       const assistantMessage: Message = {
         id: (Date.now() + 1).toString(),
-        role: 'assistant',
+        role: "assistant",
         content: displayContent,
-        structuredData: structuredData
+        structuredData: structuredData,
       };
-      
+
       setMessages((prev) => [...prev, assistantMessage]);
     } catch (error) {
-      console.error('Error getting AI response:', error);
+      console.error("Error getting AI response:", error);
       const errorMessage: Message = {
         id: (Date.now() + 1).toString(),
-        role: 'assistant',
-        content: 'Sorry, I\'m having trouble connecting to the AI service right now. Please try again in a moment.'
+        role: "assistant",
+        content:
+          "Sorry, I'm having trouble connecting to the AI service right now. Please try again in a moment.",
       };
       setMessages((prev) => [...prev, errorMessage]);
     } finally {
@@ -210,7 +251,7 @@ IMPORTANT: Respond in plain text only. Do NOT use JSON format. Give a direct, co
       {/* Header */}
       <div className="bg-[#1F4A45] text-white px-6 py-4 rounded-t-2xl flex items-center justify-between">
         <div>
-          <h3 className="font-semibold">Career Guide</h3>
+          <h3 className="font-semibold font-Outfit">Career Guide</h3>
           <p className="text-xs text-gray-300">{careerPath.title}</p>
         </div>
         <div className="flex items-center gap-2">
@@ -231,7 +272,7 @@ IMPORTANT: Respond in plain text only. Do NOT use JSON format. Give a direct, co
       </div>
 
       {/* Messages */}
-      <div className="flex-1 overflow-y-auto p-6 space-y-4">
+      <div className="flex-1 overflow-y-auto p-6 space-y-4 font-Inter">
         {messages.map((message) => (
           <div
             key={message.id}
@@ -246,14 +287,20 @@ IMPORTANT: Respond in plain text only. Do NOT use JSON format. Give a direct, co
                   : "bg-gray-50 text-gray-900 border border-gray-200"
               }`}
             >
-              <div className="text-sm whitespace-pre-wrap p-3" dangerouslySetInnerHTML={{ 
-                __html: message.content
-                  .replace(/(?<!\w)\*(\w[^*]+)\*(?!\w)/g, '<br><strong>$1</strong>')
-                  .replace(/\*\*([^*]+)\*\*/g, '<br><strong>$1</strong>')
-                  .replace(/\s*\*/g, '')
-                  .replace(/\*\s*/g, '')
-                  .replace(/\n/g, '<br>')
-              }}></div>
+              <div
+                className="text-sm whitespace-pre-wrap p-3"
+                dangerouslySetInnerHTML={{
+                  __html: message.content
+                    .replace(
+                      /(?<!\w)\*(\w[^*]+)\*(?!\w)/g,
+                      "<br><strong>$1</strong>"
+                    )
+                    .replace(/\*\*([^*]+)\*\*/g, "<br><strong>$1</strong>")
+                    .replace(/\s*\*/g, "")
+                    .replace(/\*\s*/g, "")
+                    .replace(/\n/g, "<br>"),
+                }}
+              ></div>
             </div>
           </div>
         ))}
@@ -304,15 +351,19 @@ IMPORTANT: Respond in plain text only. Do NOT use JSON format. Give a direct, co
             ))}
           </div>
         </div>
-        
+
         <div className="flex gap-2">
           <input
             type="text"
             value={inputMessage}
             onChange={(e) => setInputMessage(e.target.value)}
             onKeyPress={handleKeyPress}
-            placeholder={isTyping ? "AI is responding..." : `e.g., What careers can I pursue after ${careerPath.title}?`}
-            className="flex-1 px-4 py-2 border border-gray-300 rounded-full focus:outline-none focus:border-[#4A9B8E] text-sm disabled:opacity-50 disabled:cursor-not-allowed"
+            placeholder={
+              isTyping
+                ? "AI is responding..."
+                : `e.g., What careers can I pursue after ${careerPath.title}?`
+            }
+            className="font-Inter flex-1 px-4 py-2 border border-gray-300 rounded-full focus:outline-none focus:border-[#4A9B8E] text-sm disabled:opacity-50 disabled:cursor-not-allowed"
             disabled={isTyping}
           />
           <button
@@ -327,4 +378,3 @@ IMPORTANT: Respond in plain text only. Do NOT use JSON format. Give a direct, co
     </div>
   );
 }
-

@@ -6,7 +6,9 @@ import {
   TrendingUp,
   School,
   Building,
+  Leaf,
 } from "lucide-react";
+
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useAppContext, EducationLevel } from "../context/AppContext";
@@ -17,8 +19,8 @@ import afterDegree from "../json-data/afterDegree.json";
 import afterBtech from "../json-data/afterBtech.json";
 import afterMBA from "../json-data/afterMBA.json";
 import "./LandingPage.css";
-import leafIcon from "./icons/leaf-icon.svg";
 import Title from "./icons/find-your-true-career-path.svg";
+import Mortarboard from "./icons/mortarboard.svg";
 
 export function LandingPage() {
   const navigate = useNavigate();
@@ -52,13 +54,18 @@ export function LandingPage() {
       {/* Header */}
       <header className="bg-white border-b border-gray-200">
         <div className="max-w-7xl mx-auto px-6 py-4 flex items-center justify-between">
-          <div className="flex items-center gap-2">
-            <img src={leafIcon} className="icon" />
-            <span className="font-semibold text-gray-900 header-left-text">MyCareerTree</span>
+          <div className="flex items-center">
+            <div className="title-icon-container">
+              <Leaf className="title-icon" />
+            </div>
+
+            <span className="header-title font-semibold text-gray-900 header-left-text font-Outfit">
+              MyCareerTree
+            </span>
           </div>
-          <button className="text-sm text-gray-600 hover:text-gray-900 flex items-center gap-1">
+          {/* <button className="text-sm text-gray-600 hover:text-gray-900 flex items-center gap-1">
             <span>MyTree</span>
-          </button>
+          </button> */}
         </div>
       </header>
 
@@ -71,53 +78,39 @@ export function LandingPage() {
             <br />
             <span className="text-[#4A9B8E]">Career Path</span> */}
           </h1>
-          <p className="text-gray-500 text-sm">
+          <p className="text-gray-500 text-sm font-Inter">
             - free your mind and visualize your future -
           </p>
         </div>
 
         <div className="mb-12">
-          <h2 className="text-center text-gray-900 mb-2">
+          <h2 className="text-center text-gray-900 mb-2 font-Outfit">
             What have you <span className="font-semibold">COMPLETED</span> now?
           </h2>
-          <p className="text-center text-sm text-gray-500 mb-8">
+          <p className="text-center text-sm text-gray-500 mb-8 font-Inter">
             Select your current education status to begin
           </p>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6 max-w-2xl mx-auto mb-12">
+          <div className="boxes-grid max-w-2xl mx-auto mb-12">
             {educationOptions.map((option) => {
-              const Icon = option.icon;
               return (
                 <button
                   key={option.id}
                   onClick={() => handleOptionClick(option.id as EducationLevel)}
-                  className={`landing-page-box bg-white border-2 rounded-2xl p-6 hover:border-[#4A9B8E] hover:shadow-lg transition-all duration-200 text-left group ${
+                  className={`box-container bg-white border-2 rounded-2xl hover:border-[#4A9B8E] hover:shadow-lg transition-all duration-200 text-left group ${
                     selectedLevel === option.id
                       ? "border-[#4A9B8E] shadow-lg"
                       : "border-gray-200"
                   }`}
                 >
-                  <div className="flex items-start gap-4 landing-page-box-icon">
-                    <div
-                      className={`p-3 rounded-xl transition-colors ${
-                        selectedLevel === option.id
-                          ? "bg-[#4A9B8E]"
-                          : "bg-[#E8F5F3] group-hover:bg-[#4A9B8E]"
-                      }`}
-                    >
-                      <Icon
-                        className={`w-5 h-5 ${
-                          selectedLevel === option.id
-                            ? "text-white"
-                            : "text-[#4A9B8E] group-hover:text-white"
-                        }`}
-                      />
+                  <div className="box">
+                    <img src={Mortarboard} className="mortarboard-icon" />
+                    <div className="box-title-box">
+                      <h3 className="box-title">{option.title}</h3>
                     </div>
-                    <div className="flex-1">
-                      <h3 className="font-semibold text-gray-900 mb-1">
-                        {option.title}
-                      </h3>
-                    </div>
+                    <p className="text-xs text-gray-400 box-bottom-box">
+                      Just starting your journey
+                    </p>
                   </div>
                 </button>
               );
@@ -138,7 +131,7 @@ export function LandingPage() {
       </main>
 
       {/* Footer */}
-      <footer className="text-center py-6 text-xs text-gray-400">
+      <footer className="text-center py-6 text-xs text-gray-400 footer">
         - developers -
       </footer>
     </div>
